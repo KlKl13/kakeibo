@@ -47,6 +47,8 @@ main{touch-action:pan-y;position:relative;z-index:0}
 .cardnote b{color:var(--ink)}
 main{padding:0 16px calc(var(--nav) + env(safe-area-inset-bottom) + 90px);max-width:720px;margin:0 auto}
 header>*{max-width:688px;margin-inline:auto}
+.sett{display:none;margin:4px auto 12px;color:var(--ink);text-align:left;font:900 30px/1.1 "Noto Sans JP",sans-serif}
+header.st .sett{display:block}header.st .mrow,header.st .sum{display:none}
 .wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wk{padding:8px 0 4px;font-size:13px;color:var(--grey);text-align:center;font-weight:700}
 .wk .sun{color:var(--red)}.wk .sat{color:var(--in)}
@@ -189,6 +191,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 </head>
 <body>
 <header>
+  <h1 class="sett">設定</h1>
   <div class="mrow">
     <button class="ib" id="prev" aria-label="前の月">‹</button>
     <h1 id="mt" class="num">2026<small>年</small>12<small>月</small></h1>
@@ -450,11 +453,13 @@ function renderList(){
 }
 function renderCat(){
   const pre=ui.y+'-'+pad(ui.m)+'-';
-  const real=Object.values(S.tx).filter(t=>t.date.startsWith(pre));
+  const isCard=t=>t.type==='out'&&t.pay&&t.pay!=='cash'&&S.cards[t.pay];
+  /* 支出: this month's cash spending + card spending whose payment falls in this month (same as the header) */
+  const real=Object.values(S.tx).filter(t=>isCard(t)?payDate(S.cards[t.pay],t.date).pay.startsWith(pre):t.date.startsWith(pre));
   const agg=type=>{const o={};let t=0;for(const x of real)if(x.type===type){const k=x.cat||'その他';o[k]=(o[k]||0)+Number(x.amount);t+=Number(x.amount)}return[Object.entries(o).sort((a,b)=>b[1]-a[1]),t]};
   const [oa,ot]=agg('out'),[ia,it]=agg('in');
   let h=`<div class="gh" style="margin-top:6px"><span>${ui.m}月の支出</span></div>`;
-  h+=ot?donut(oa,ot,'支出','out',real)+'<p class="note" style="margin-top:4px">カテゴリをタップすると明細が開きます。カードで払った分も、使った日の月に入れて集計しています。</p>':'<p class="empty">この月の支出はまだありません。</p>';
+  h+=ot?donut(oa,ot,'支出','out',real)+'<p class="note" style="margin-top:4px">カテゴリをタップすると明細が開きます。上の合計欄と同じく、カードで払った分は引き落としの月に入れています（今月引き落とされる分は先月使った分などです）。</p>':'<p class="empty">この月の支出はまだありません。</p>';
   h+=`<div class="gh" style="margin-top:22px"><span>${ui.m}月の収入</span></div>`;
   h+=it?donut(ia,it,'収入','in',real):'<p class="empty">この月の収入はまだありません。</p>';
   return h;
@@ -497,6 +502,7 @@ function render(){
   const dm=header();
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('fab').hidden=ui.view==='set';
+  document.querySelector('header').classList.toggle('st',ui.view==='set');
   if(!['cal','list','set'].includes(ui.view))ui.view='cal';
   $('main').innerHTML=ui.view==='cal'?renderCal(dm):ui.view==='list'?renderList():renderSet();
 }
