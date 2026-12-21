@@ -60,7 +60,7 @@ header>*{max-width:688px;margin-inline:auto}
 .day i{font:600 12px/1.25 Archivo,sans-serif;font-style:normal;white-space:nowrap;letter-spacing:-.02em}
 .day .p{color:var(--in)}.day .m{color:var(--red)}
 .day .c{color:var(--grey)}
-.day .c::before,.cs i::before,.cg::before{content:"";display:inline-block;width:10px;height:7px;border:1.5px solid currentColor;border-radius:2px;margin-right:2px;vertical-align:0;background:linear-gradient(currentColor,currentColor) 0 1.5px/100% 1.5px no-repeat}
+.day .c::before,.cs i::before,.cg::before,#txPay .cg::before{content:"";display:inline-block;width:10px;height:7px;border:1.5px solid currentColor;border-radius:2px;margin-right:2px;vertical-align:0;background:linear-gradient(currentColor,currentColor) 0 1.5px/100% 1.5px no-repeat}
 .cs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--grey);border-top:1px solid var(--line);padding-top:8px}
 .cs i{font-style:normal}
 .cs b{font:800 15px/1 Archivo,sans-serif;color:var(--ink);margin-left:4px}
@@ -195,8 +195,8 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
     <label for="txDate">日付</label>
     <input type="date" id="txDate" required>
     <div id="payBox">
-      <label for="txPay">支払い方法</label>
-      <select id="txPay"></select>
+      <label>支払い方法</label>
+      <div class="chips" id="txPay" role="group" aria-label="支払い方法"></div>
       <p class="hint" id="payHint"></p>
     </div>
     <label>カテゴリ</label>
@@ -432,23 +432,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function setType(t){txType=t;$('txType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('payBox').hidden=t==='in';
   const list=t==='in'?INC_():OUTC_();if(!list.includes(txCat))txCat=list[0];drawCats();payHint()}
 function drawCats(){const list=txType==='in'?INC_():OUTC_();$('txCats').innerHTML=list.map(c=>`<button type="button" aria-pressed="${c===txCat}">${esc(c)}</button>`).join('')}
-function drawPay(sel){$('txPay').innerHTML='<option value="cash">現金・口座・電子マネー</option>'+Object.values(S.cards).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}（カード）</option>`).join('');$('txPay').value=S.cards[sel]?sel:'cash'}
-function payHint(){const c=S.cards[$('txPay').value];const d=$('txDate').value;
+let txPay='cash',payOrder=[];
+function drawPay(sel,reorder){
+  if(sel!==undefined)txPay=S.cards[sel]?sel:'cash';
+  if(reorder||!payOrder.length){const all=['cash',...Object.values(S.cards).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(c=>c.id)];payOrder=[txPay,...all.filter(x=>x!==txPay)]}
+  $('txPay').innerHTML=payOrder.map(v=>`<button type="button" data-p="${esc(v)}" aria-pressed="${v===txPay}">${v==='cash'?'現金・口座':'<i class="cg"></i>'+esc(S.cards[v]?.name||'')}</button>`).join('')}
+function payHint(){const c=S.cards[txPay];const d=$('txDate').value;
   $('payHint').innerHTML=txType==='out'&&c&&d?`この支出は <b>${mdw(payDate(c,d).pay)}</b> の引き落としに自動で合算されます。`:Object.keys(S.cards).length?'':'カード払いを選ぶには「設定」でカードを登録してください。'}
 function openTx(t){
   edit=t||null;$('txH').textContent=t?'記録を編集':'記録を追加';$('txDel').hidden=!t;
   txType=t?t.type:'out';txCat=t?t.cat:(txType==='in'?INC_()[0]:OUTC_()[0]);
   $('txAmt').value=t?Number(t.amount).toLocaleString('ja-JP'):'';$('txDate').value=t?t.date:ui.sel;$('txMemo').value=t?t.memo||'':'';
   let lp='cash';try{lp=localStorage.getItem('kakeibo.lastPay')||'cash'}catch(_){}
-  drawPay(t?t.pay:lp);setType(txType);open('txS');
+  drawPay(t?t.pay:lp,true);setType(txType);open('txS');
 }
 $('txType').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.v)});
 $('txCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){txCat=b.textContent;drawCats()}});
-$('txPay').addEventListener('change',payHint);$('txDate').addEventListener('change',payHint);
+$('txPay').addEventListener('click',e=>{const b=e.target.closest('button');if(b){txPay=b.dataset.p;drawPay();payHint()}});$('txDate').addEventListener('change',payHint);
 $('txAmt').addEventListener('input',e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v?Number(v).toLocaleString('ja-JP'):''});
 $('txF').addEventListener('submit',e=>{e.preventDefault();
   const a=Number($('txAmt').value.replace(/[^\d]/g,''));if(!a){$('txAmt').focus();return}
-  const pay=txType==='in'?'cash':$('txPay').value;
+  const pay=txType==='in'?'cash':txPay;
   try{localStorage.setItem('kakeibo.lastPay',pay)}catch(_){}
   const o={id:edit?edit.id:uid(),type:txType,amount:a,date:$('txDate').value||ui.sel,cat:txCat,memo:$('txMemo').value.trim().slice(0,80),pay,ts:edit?.ts||Date.now()};
   ui.sel=o.date;const p=parse(o.date);ui.y=p.y;ui.m=p.m;close();put('tx',o);
