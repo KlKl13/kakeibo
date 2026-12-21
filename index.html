@@ -101,7 +101,7 @@ header.onset .mrow,header.onset .sum{display:none}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg.io button[aria-pressed=true][data-v=out]{background:var(--red);color:#fff}
 .seg.io button[aria-pressed=true][data-v=in]{background:var(--in);color:#fff}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;height:var(--nav);font-size:13px;font-weight:700;color:var(--grey);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=page]{color:var(--ink)}
@@ -212,8 +212,8 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
     <button class="ib" id="next" aria-label="次の月">›</button>
   </div>
   <div class="sum">
-    <button type="button" class="i tap" data-cat="in" aria-label="収入のカテゴリ別を見る"><span>収入<em>›</em></span><b class="num" id="sIn">¥0</b></button>
-    <button type="button" class="o tap" data-cat="out" aria-label="支出のカテゴリ別を見る"><span>支出<em>›</em></span><b class="num" id="sOut">¥0</b></button>
+    <div class="i"><span>収入</span><b class="num" id="sIn">¥0</b></div>
+    <div class="o"><span>支出</span><b class="num" id="sOut">¥0</b></div>
     <div class="k"><span id="sCardL"><i class="cg"></i>支出</span><b class="num" id="sCard">¥0</b></div>
     <div><span>収支</span><b class="num" id="sBal">¥0</b></div>
   </div>
@@ -222,18 +222,10 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 <button class="fab" id="fab" aria-label="記録を追加">+</button>
 <nav>
   <button data-v="cal" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
-  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5A9 9 0 0 1 21.5 9H15z"/></svg>グラフ</button>
+  <button data-v="pie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6.2"/></svg>円グラフ</button>
+  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>棒グラフ</button>
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
 </nav>
-
-<div class="sheet" id="catS" role="dialog" aria-modal="true" aria-labelledby="catH">
-  <div class="bd" data-close></div>
-  <div class="pn">
-    <div class="grab"></div>
-    <div class="sh"><h2 id="catH">カテゴリ別</h2><button type="button" class="ib" data-close aria-label="閉じる">×</button></div>
-    <div id="catB"></div>
-  </div>
-</div>
 
 <div class="sheet" id="txS" role="dialog" aria-modal="true" aria-labelledby="txH">
   <div class="bd" data-close></div>
@@ -468,8 +460,9 @@ function renderTrend(){
   h+='<p class="note">今月までの12か月分を表示しています。棒や月をタップすると、上の合計欄がその月に切り替わります（グラフの範囲は変わりません）。</p>';
   return h;
 }
+function renderPie(){return renderCat('out')+renderCat('in')}
 function renderList(){
-  return `<div class="gh" style="margin-top:8px"><span>月ごとの推移</span></div>`+renderTrend();
+  return `<div class="gh" style="margin-top:8px"><span>今月までの12か月の推移</span></div>`+renderTrend();
 }
 function renderCat(type){
   const pre=ui.y+'-'+pad(ui.m)+'-';
@@ -478,7 +471,7 @@ function renderCat(type){
   const real=Object.values(S.tx).filter(t=>isCard(t)?payDate(S.cards[t.pay],t.date).pay.startsWith(pre):t.date.startsWith(pre));
   const agg=type=>{const o={};let t=0;for(const x of real)if(x.type===type){const k=x.cat||'その他';o[k]=(o[k]||0)+Number(x.amount);t+=Number(x.amount)}return[Object.entries(o).sort((a,b)=>b[1]-a[1]),t]};
   const [a,t]=agg(type),lb=type==='out'?'支出':'収入';
-  let h=`<div class="seg io" id="catT"><button type="button" data-v="out" aria-pressed="${type==='out'}">支出</button><button type="button" data-v="in" aria-pressed="${type==='in'}">収入</button></div>`;
+  let h=`<div class="gh" style="margin-top:${type==='out'?8:26}px"><span>${ui.m}月の${lb}</span></div>`;
   h+=t?donut(a,t,lb,type,real)+`<p class="note" style="margin-top:4px">カテゴリをタップすると明細が開きます。${type==='out'?'上の合計欄と同じく、カードで払った分は引き落としの月に入れています（今月引き落とされる分は先月使った分などです）。':''}</p>`:`<p class="empty">この月の${lb}はまだありません。</p>`;
   return h;
 }
@@ -514,8 +507,8 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('fab').hidden=ui.view==='set';
   document.querySelector('header').classList.toggle('onset',ui.view==='set');
-  if(!['cal','list','set'].includes(ui.view))ui.view='cal';
-  $('main').innerHTML=ui.view==='cal'?renderCal(dm):ui.view==='list'?renderList():renderSet();
+  if(!['cal','pie','list','set'].includes(ui.view))ui.view='cal';
+  $('main').innerHTML=ui.view==='cal'?renderCal(dm):ui.view==='pie'?renderPie():ui.view==='list'?renderList():renderSet();
 }
 
 /* persistence (on-device only) */
@@ -603,20 +596,11 @@ $('fxF').addEventListener('submit',e=>{e.preventDefault();const a=Number($('fxAm
   close();genFixed();saveLocal();render()});
 $('fxDel').addEventListener('click',()=>{const f=fEdit;confirmDel(`「${f.name||f.cat}」の自動入力をやめます。これまでに入った記録はそのまま残ります。`,()=>{delete S.fixed[f.id];saveLocal();render()})});
 
-/* category sheet (from the totals) */
-let catType='out';
-function drawCatS(){$('catH').textContent=ui.y+'年'+ui.m+'月のカテゴリ別';$('catB').innerHTML=renderCat(catType)}
-document.querySelector('.sum').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;catType=b.dataset.cat;ui.openCat=null;drawCatS();open('catS')});
-$('catB').addEventListener('click',e=>{
-  const t=e.target.closest('#catT button');if(t){catType=t.dataset.v;ui.openCat=null;drawCatS();return}
-  const ck=e.target.closest('[data-catk]');if(ck){ui.openCat=ui.openCat===ck.dataset.catk?null:ck.dataset.catk;drawCatS();return}
-  const it=e.target.closest('.it');if(it&&it.dataset.id)openTx(S.tx[it.dataset.id]);
-});
-
 /* main interactions */
 $('main').addEventListener('click',e=>{
   const d=e.target.closest('.day');if(d){ui.sel=d.dataset.d;const p=parse(ui.sel);if(p.m!==ui.m){ui.y=p.y;ui.m=p.m}render();return}
   const it=e.target.closest('.it');if(it){if(it.dataset.id)openTx(S.tx[it.dataset.id]);else if(it.dataset.card){ui.view='set';render();scrollTo(0,0)}return}
+  const ck=e.target.closest('[data-catk]');if(ck){ui.openCat=ui.openCat===ck.dataset.catk?null:ck.dataset.catk;render();return}
   const se=e.target.closest('[data-sec]');if(se){ui.openSec=ui.openSec===se.dataset.sec?null:se.dataset.sec;render();return}
   const ym=e.target.closest('[data-ym]');if(ym){const [y,m]=ym.dataset.ym.split('-').map(Number);ui.y=y;ui.m=m;const p=parse(ui.sel);ui.sel=ds(y,m,Math.min(p.d,last(y,m)));render();return}
   const ed=e.target.closest('[data-edit]');if(ed){openCard(S.cards[ed.dataset.edit]);return}
