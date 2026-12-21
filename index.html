@@ -180,7 +180,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 @keyframes dn{from{opacity:0;transform:scaleY(.6)}}
 @media(prefers-reduced-motion:reduce){.cdet{animation:none}.lg .lh em{transition:none}}
 .dt{margin-top:24px}.dt summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
-.tr{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;height:200px;margin:16px 0 4px;border-bottom:2px solid var(--ink)}
+.tr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;height:200px;margin:16px 0 4px;border-bottom:2px solid var(--ink)}
 .tc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:stretch;height:100%;border-radius:6px 6px 0 0}
 .tc.on{background:var(--soft)}
 .bs{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:6px 2px 0}
@@ -461,7 +461,7 @@ function donut(arr,tot,label,type,real){
   const segs=arr.map(([k,v])=>{const len=v/tot*C;const el=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${catColor(type,k)}" stroke-width="34" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=len;return el}).join('');
   return `<div class="pie"><svg viewBox="0 0 180 180" role="img" aria-label="${label}のカテゴリ別円グラフ">${segs}<text x="90" y="84" text-anchor="middle" class="pl">${label}合計</text><text x="90" y="106" text-anchor="middle" class="pv">${yen(tot)}</text></svg>${catList(arr,tot,type,real)}</div>`;
 }
-const BACK=6,FWD=6;
+const BACK=6,FWD=3;
 function renderTrend(){
   const months=[];
   for(let i=-BACK;i<=FWD;i++){let y=ui.y,m=ui.m+i;while(m<1){m+=12;y--}while(m>12){m-=12;y++}const d=monthData(y,m);months.push({y,m,d})}
