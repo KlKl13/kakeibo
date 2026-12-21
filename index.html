@@ -157,6 +157,23 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 .lg small{grid-column:2/-1;color:var(--grey);font-size:13px;margin-top:-3px}
 @media(max-width:420px){.pie{grid-template-columns:1fr}.pie svg{max-width:220px;margin:0 auto}}
 .dt{margin-top:24px}.dt summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:200px;margin:16px 0 4px;border-bottom:2px solid var(--ink)}
+.tc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:stretch;height:100%;border-radius:6px 6px 0 0}
+.tc.on{background:var(--soft)}
+.bs{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:6px 2px 0}
+.bs i{display:block;width:42%;max-width:12px;border-radius:3px 3px 0 0;min-height:1px}
+.bi{background:var(--in)}.bo{background:var(--red)}
+.tc small{display:block;font:700 12px/1 Archivo,sans-serif;color:var(--grey);text-align:center;padding:6px 0 2px;margin-bottom:-24px}
+.tc small em{font-style:normal;font-weight:400}
+.tc.on small{color:var(--ink)}
+.tl{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--grey);margin-top:28px}
+.tl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.sum2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.sum2 div{display:flex;flex-direction:column}.sum2 span{font-size:13px;color:var(--grey)}
+.sum2 b{font:800 clamp(15px,4.5vw,20px)/1.2 Archivo,sans-serif;white-space:nowrap}
+.trow{display:flex;justify-content:space-between;gap:8px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;flex-wrap:wrap}
+.trow.on{background:var(--soft)}
+.trow em{font-style:normal}
 .catrow{padding:8px 0;font-size:14px}
 .catrow div:first-child{display:flex;justify-content:space-between}
 .catrow b{font-family:Archivo,sans-serif}
@@ -402,7 +419,25 @@ function donut(arr,tot,label){
   return `<div class="pie"><svg viewBox="0 0 180 180" role="img" aria-label="${label}のカテゴリ別円グラフ">${segs}<text x="90" y="84" text-anchor="middle" class="pl">${label}合計</text><text x="90" y="106" text-anchor="middle" class="pv">${yen(tot)}</text></svg>
   <ul class="lg">${arr.map(([k,v],i)=>`<li><i style="background:${PAL[i%PAL.length]}"></i><span>${esc(k)}</span><b class="num">${yen(v)}</b><small class="num">${Math.round(v/tot*100)}%</small></li>`).join('')}</ul></div>`;
 }
+function renderTrend(){
+  const dm=dayMap(),months=[];
+  for(let i=11;i>=0;i--){let y=ui.y,m=ui.m-i;while(m<1){m+=12;y--}const pre=y+'-'+pad(m)+'-';let inc=0,out=0;
+    for(const k in dm)if(k.startsWith(pre)){inc+=dm[k].inc;out+=dm[k].out+dm[k].bill}months.push({y,m,inc,out})}
+  const mx=Math.max(1,...months.map(x=>Math.max(x.inc,x.out)));
+  const used=months.filter(x=>x.inc||x.out),avg=k=>used.length?used.reduce((a,x)=>a+x[k],0)/used.length:0;
+  let h=`<div class="tr" role="img" aria-label="直近12か月の収入と支出">${months.map(x=>`<button type="button" class="tc${x.y===ui.y&&x.m===ui.m?' on':''}" data-ym="${x.y}-${x.m}" aria-label="${x.y}年${x.m}月 収入${yen(x.inc)} 支出${yen(x.out)}"><span class="bs"><i class="bi" style="height:${(x.inc/mx*100).toFixed(1)}%"></i><i class="bo" style="height:${(x.out/mx*100).toFixed(1)}%"></i></span><small>${x.m===1||x===months[0]?`<em>${String(x.y).slice(2)}/</em>`:''}${x.m}</small></button>`).join('')}</div>`;
+  h+=`<div class="tl"><span><i class="bi"></i>収入</span><span><i class="bo"></i>支出（カードは引き落とし月）</span></div>`;
+  h+=`<div class="sum2"><div><span>平均収入</span><b class="num" style="color:var(--in)">${yen(avg('inc'))}</b></div><div><span>平均支出</span><b class="num" style="color:var(--red)">${yen(avg('out'))}</b></div><div><span>平均収支</span><b class="num">${(avg('inc')-avg('out')<0?'−':'')+yen(Math.abs(avg('inc')-avg('out')))}</b></div></div>`;
+  h+='<div class="gh"><span>月</span><span>収入 ／ 支出 ／ 収支</span></div><ul class="list">'+[...months].reverse().map(x=>{const b=x.inc-x.out;return `<li class="trow${x.y===ui.y&&x.m===ui.m?' on':''}" data-ym="${x.y}-${x.m}"><span>${x.y}年${x.m}月</span><span class="num"><em style="color:var(--in)">${yen(x.inc)}</em> ／ <em style="color:var(--red)">${yen(x.out)}</em> ／ <b style="${b<0?'color:var(--red)':''}">${(b<0?'−':'')+yen(Math.abs(b))}</b></span></li>`}).join('')+'</ul>';
+  h+='<p class="note">棒をタップするとその月に移動します。左右にスワイプすると12か月の範囲がずれます。</p>';
+  return h;
+}
 function renderList(){
+  const gm=`<div class="seg" id="gmode">${[['cat','カテゴリ別'],['trend','月ごとの推移']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(ui.gmode||'cat')===v}">${l}</button>`).join('')}</div>`;
+  if(ui.gmode==='trend')return gm+renderTrend();
+  return gm+renderCat();
+}
+function renderCat(){
   const pre=ui.y+'-'+pad(ui.m)+'-';
   const real=Object.values(S.tx).filter(t=>t.date.startsWith(pre));
   const agg=type=>{const o={};let t=0;for(const x of real)if(x.type===type){const k=x.cat||'その他';o[k]=(o[k]||0)+Number(x.amount);t+=Number(x.amount)}return[Object.entries(o).sort((a,b)=>b[1]-a[1]),t]};
@@ -548,7 +583,8 @@ $('fxDel').addEventListener('click',()=>{const f=fEdit;confirmDel(`「${f.name||
 $('main').addEventListener('click',e=>{
   const d=e.target.closest('.day');if(d){ui.sel=d.dataset.d;const p=parse(ui.sel);if(p.m!==ui.m){ui.y=p.y;ui.m=p.m}render();return}
   const it=e.target.closest('.it');if(it){if(it.dataset.id)openTx(S.tx[it.dataset.id]);else if(it.dataset.card){ui.view='set';render();scrollTo(0,0)}return}
-  const f=e.target.closest('#flt button');if(f){ui.filter=f.dataset.v;render();return}
+  const gmb=e.target.closest('#gmode button');if(gmb){ui.gmode=gmb.dataset.v;render();return}
+  const ym=e.target.closest('[data-ym]');if(ym){const [y,m]=ym.dataset.ym.split('-').map(Number);ui.y=y;ui.m=m;const p=parse(ui.sel);ui.sel=ds(y,m,Math.min(p.d,last(y,m)));render();return}
   const ed=e.target.closest('[data-edit]');if(ed){openCard(S.cards[ed.dataset.edit]);return}
   if(e.target.closest('#addCard'))openCard();
   const fxr=e.target.closest('[data-fx]');if(fxr){openFx(S.fixed[fxr.dataset.fx]);return}
