@@ -32,11 +32,14 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(saf
 .ib{width:44px;height:44px;border:0;background:none;border-radius:50%;font-size:22px;display:grid;place-items:center}
 .ib:active{background:var(--soft)}
 .today{border:1.5px solid var(--ink);background:none;border-radius:22px;height:36px;padding:0 14px;font-size:14px;font-weight:700}
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:3px solid var(--ink)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 0;border-bottom:3px solid var(--ink)}
 .sum div{display:flex;flex-direction:column}
 .cs{margin:0}
 .sum span{font-size:13px;color:var(--grey)}
-.sum b{font:800 21px/1.15 Archivo,sans-serif;font-stretch:105%;white-space:nowrap}
+.sum b{font:800 clamp(15px,4.3vw,22px)/1.15 Archivo,sans-serif;font-stretch:100%;white-space:nowrap;letter-spacing:-.02em}
+.sum div{justify-content:flex-end}
+.sum span{line-height:1.3}
+.sum .k b{color:var(--grey)}
 .sum .o b{color:var(--red)}.sum .i b{color:var(--in)}
 .cardnote{font-size:13px;color:var(--grey);padding:8px 0 0}
 .cardnote b{color:var(--ink)}
@@ -141,6 +144,17 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--red)}
+.pie{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;align-items:center;padding:12px 0}
+.pie svg{width:100%;height:auto}
+.pie .pl{font-size:12px;fill:var(--grey)}
+.pie .pv{font:800 19px Archivo,sans-serif;fill:var(--ink)}
+.lg{list-style:none;margin:0;padding:0;font-size:14px}
+.lg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.lg i{width:12px;height:12px;border-radius:3px}
+.lg b{font:700 14px Archivo,sans-serif;text-align:right}
+.lg small{grid-column:2/-1;color:var(--grey);font-size:13px;margin-top:-3px}
+@media(max-width:420px){.pie{grid-template-columns:1fr}.pie svg{max-width:220px;margin:0 auto}}
+.dt{margin-top:24px}.dt summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
 .catrow{padding:8px 0;font-size:14px}
 .catrow div:first-child{display:flex;justify-content:space-between}
 .catrow b{font-family:Archivo,sans-serif}
@@ -157,15 +171,15 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
   <div class="sum">
     <div class="i"><span>収入</span><b class="num" id="sIn">¥0</b></div>
     <div class="o"><span>支出</span><b class="num" id="sOut">¥0</b></div>
+    <div class="k"><span id="sCardL">カード利用</span><b class="num" id="sCard">¥0</b></div>
     <div><span>収支</span><b class="num" id="sBal">¥0</b></div>
-    <p class="cs" id="sCard" hidden></p>
   </div>
 </header>
 <main id="main"></main>
 <button class="fab" id="fab" aria-label="記録を追加">+</button>
 <nav>
   <button data-v="cal" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
-  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>一覧</button>
+  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5A9 9 0 0 1 21.5 9H15z"/></svg>グラフ</button>
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
 </nav>
 
@@ -306,8 +320,7 @@ function header(){
   const b=i-o;$('sBal').textContent=(b<0?'−':'')+yen(Math.abs(b));
   $('sBal').style.color=b<0?'var(--red)':'';
   let cu=0,bl=0;for(const k in dm)if(k.startsWith(pre)){cu+=dm[k].card;bl+=dm[k].bill}
-  const sc=$('sCard');sc.hidden=!Object.keys(S.cards).length;
-  sc.innerHTML=`<span><i></i>カード利用<b class="num">${yen(cu)}</b></span><span>今月の引き落とし<b class="num">${yen(bl)}</b></span>`;
+  $('sCardL').textContent=ui.m+'月のカード利用';$('sCard').textContent=yen(cu);
   return dm;
 }
 function itemHTML(t){
@@ -344,29 +357,27 @@ function renderCal(dm){
   h+='<p class="note">カードのマークが付いた灰色の金額はその日のカード利用額、色付きの帯はカード支払日に自動で入る引き落とし額です。カードの支出は引き落としの日に計上されます。</p>';
   return h;
 }
+const PAL=['#e4002b','#0047c2','#f2a900','#1f9d55','#6d28d9','#ff6a13','#0a9396','#d63384','#8a5a2b','#5b6b7a','#9bbf00','#00a3e0','#b8860b','#444'];
+function donut(arr,tot,label){
+  const R=70,C=2*Math.PI*R;let off=0;
+  const segs=arr.map(([k,v],i)=>{const len=v/tot*C;const el=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="34" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=len;return el}).join('');
+  return `<div class="pie"><svg viewBox="0 0 180 180" role="img" aria-label="${label}のカテゴリ別円グラフ">${segs}<text x="90" y="84" text-anchor="middle" class="pl">${label}合計</text><text x="90" y="106" text-anchor="middle" class="pv">${yen(tot)}</text></svg>
+  <ul class="lg">${arr.map(([k,v],i)=>`<li><i style="background:${PAL[i%PAL.length]}"></i><span>${esc(k)}</span><b class="num">${yen(v)}</b><small class="num">${Math.round(v/tot*100)}%</small></li>`).join('')}</ul></div>`;
+}
 function renderList(){
   const pre=ui.y+'-'+pad(ui.m)+'-';
-  const {real,bills:bl}=allEntries();
-  let items=[...bl,...real].filter(t=>t.date.startsWith(pre));
-  if(ui.filter==='in')items=items.filter(t=>t.type==='in');
-  if(ui.filter==='out')items=items.filter(t=>t.type==='out');
-  items.sort((a,b)=>b.date.localeCompare(a.date)||(a.auto?-1:b.auto?1:(b.ts||0)-(a.ts||0)));
-  let h=`<div class="seg" id="flt">${[['all','すべて'],['out','支出'],['in','収入']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${ui.filter===v}">${l}</button>`).join('')}</div>`;
-  if(!items.length)return h+'<p class="empty">この月の記録はまだありません。</p>';
-  /* category breakdown of spending (cash + card usage this month) */
-  if(ui.filter!=='in'){
-    const cs={};let tot=0;
-    for(const t of real)if(t.type==='out'&&t.date.startsWith(pre)){cs[t.cat||'その他']=(cs[t.cat||'その他']||0)+Number(t.amount);tot+=Number(t.amount)}
-    const arr=Object.entries(cs).sort((a,b)=>b[1]-a[1]);
-    if(arr.length){h+='<div class="gh"><span>カテゴリ別（カード利用を含む）</span><span class="num">'+yen(tot)+'</span></div>';
-      h+=arr.map(([k,v])=>`<div class="catrow"><div><span>${esc(k)}</span><b>${yen(v)}</b></div><div class="bar"><i style="width:${(v/arr[0][1]*100).toFixed(1)}%"></i></div></div>`).join('')}
-  }
-  let cur='';
-  for(const t of items){
-    if(t.date!==cur){if(cur)h+='</ul>';cur=t.date;h+=`<div class="gh"><span>${mdw(cur)}</span></div><ul class="list">`}
-    h+=itemHTML(t);
-  }
-  return h+'</ul>';
+  const real=Object.values(S.tx).filter(t=>t.date.startsWith(pre));
+  const agg=type=>{const o={};let t=0;for(const x of real)if(x.type===type){const k=x.cat||'その他';o[k]=(o[k]||0)+Number(x.amount);t+=Number(x.amount)}return[Object.entries(o).sort((a,b)=>b[1]-a[1]),t]};
+  const [oa,ot]=agg('out'),[ia,it]=agg('in');
+  let h=`<div class="gh" style="margin-top:6px"><span>${ui.m}月の支出</span></div>`;
+  h+=ot?donut(oa,ot,'支出')+'<p class="note" style="margin-top:4px">カードで払った分も、使った日の月に入れて集計しています。</p>':'<p class="empty">この月の支出はまだありません。</p>';
+  h+=`<div class="gh" style="margin-top:22px"><span>${ui.m}月の収入</span></div>`;
+  h+=it?donut(ia,it,'収入'):'<p class="empty">この月の収入はまだありません。</p>';
+  const items=real.sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+  if(items.length){h+=`<details class="dt"><summary>${ui.m}月の明細を見る（${items.length}件）</summary>`;let cur='';
+    for(const t of items){if(t.date!==cur){if(cur)h+='</ul>';cur=t.date;h+=`<div class="gh"><span>${mdw(cur)}</span></div><ul class="list">`}h+=itemHTML(t)}
+    h+='</ul></details>'}
+  return h;
 }
 function renderCards(){
   const cs=Object.values(S.cards).sort((a,b)=>(a.ts||0)-(b.ts||0));
