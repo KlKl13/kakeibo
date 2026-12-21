@@ -180,11 +180,13 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 @keyframes dn{from{opacity:0;transform:scaleY(.6)}}
 @media(prefers-reduced-motion:reduce){.cdet{animation:none}.lg .lh em{transition:none}}
 .dt{margin-top:24px}.dt summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
-.tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:200px;margin:16px 0 4px;border-bottom:2px solid var(--ink)}
+.tr{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;height:200px;margin:16px 0 4px;border-bottom:2px solid var(--ink)}
 .tc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:stretch;height:100%;border-radius:6px 6px 0 0}
 .tc.on{background:var(--soft)}
 .bs{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:6px 2px 0}
-.bs i{display:block;width:42%;max-width:12px;border-radius:3px 3px 0 0;min-height:1px}
+.bs .stk{display:flex;flex-direction:column;width:44%;max-width:13px;border-radius:3px 3px 0 0;overflow:hidden;min-height:1px}
+.bs .stk i{display:block;min-height:0}
+.tc.fut .bs{opacity:.45}
 .bi{background:var(--in)}.bo{background:var(--red)}
 .tc small{display:block;font:700 12px/1 Archivo,sans-serif;color:var(--grey);text-align:center;padding:6px 0 2px;margin-bottom:-24px}
 .tc small em{font-style:normal;font-weight:400}
@@ -437,42 +439,50 @@ function renderCal(dm){
   h+='<p class="note">カードのマークが付いた灰色の金額はその日のカード利用額、色付きの帯はカード支払日に自動で入る引き落とし額です。カードの支出は引き落としの日に計上されます。</p>';
   return h;
 }
-const PAL=['#e4002b','#0047c2','#f2a900','#1f9d55','#6d28d9','#ff6a13','#0a9396','#d63384','#8a5a2b','#5b6b7a','#9bbf00','#00a3e0','#b8860b','#444'];
+const PAL_OUT=['#e4002b','#f2a900','#ff6a13','#d63384','#8a5a2b','#6d28d9','#0a9396','#1f9d55','#b8860b','#5b6b7a','#9bbf00','#00a3e0','#a3001f','#444'];
+const PAL_IN=['#0047c2','#0a9396','#1f9d55','#6d28d9','#00a3e0','#5b6b7a','#9bbf00','#444'];
+/* one color per category, fixed by its place in the settings list, so pie and bars match */
+function catColor(type,k){const l=type==='in'?INC_():OUTC_(),P=type==='in'?PAL_IN:PAL_OUT;let i=l.indexOf(k);if(i<0)i=l.length+[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%5;return P[i%P.length]}
+/* spending counted like the header: cash on its day, card use in its payment month */
+function monthData(y,m){
+  const pre=y+'-'+pad(m)+'-';
+  const isCard=t=>t.type==='out'&&t.pay&&t.pay!=='cash'&&S.cards[t.pay];
+  const real=Object.values(S.tx).filter(t=>isCard(t)?payDate(S.cards[t.pay],t.date).pay.startsWith(pre):t.date.startsWith(pre));
+  const agg=type=>{const o={};let t=0;for(const x of real)if(x.type===type){const k=x.cat||'その他';o[k]=(o[k]||0)+Number(x.amount);t+=Number(x.amount)}return{arr:Object.entries(o).sort((a,b)=>b[1]-a[1]),tot:t}};
+  return{real,out:agg('out'),in:agg('in')};
+}
+function catList(arr,tot,type,real){
+  return `<ul class="lg">${arr.map(([k,v])=>{const key=type+'|'+k,op=ui.openCat===key;
+    const its=op?real.filter(t=>t.type===type&&(t.cat||'その他')===k).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)):[];
+    return `<li class="lc${op?' op':''}"><button type="button" class="lh" data-catk="${esc(key)}" aria-expanded="${op}"><i style="background:${catColor(type,k)}"></i><span>${esc(k)}<small class="num">${Math.round(v/tot*100)}%</small></span><b class="num">${yen(v)}</b><em aria-hidden="true">›</em></button>${op?`<ul class="list cdet">${its.map(t=>itemHTML(t).replace('<div class="tx">',`<div class="tx"><small>${mdw(t.date)}</small>`)).join('')}</ul>`:''}</li>`}).join('')}</ul>`;
+}
 function donut(arr,tot,label,type,real){
   const R=70,C=2*Math.PI*R;let off=0;
-  const segs=arr.map(([k,v],i)=>{const len=v/tot*C;const el=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="34" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=len;return el}).join('');
-  return `<div class="pie"><svg viewBox="0 0 180 180" role="img" aria-label="${label}のカテゴリ別円グラフ">${segs}<text x="90" y="84" text-anchor="middle" class="pl">${label}合計</text><text x="90" y="106" text-anchor="middle" class="pv">${yen(tot)}</text></svg>
-  <ul class="lg">${arr.map(([k,v],i)=>{const key=type+'|'+k,op=ui.openCat===key;
-    const its=op?real.filter(t=>t.type===type&&(t.cat||'その他')===k).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)):[];
-    return `<li class="lc${op?' op':''}"><button type="button" class="lh" data-catk="${esc(key)}" aria-expanded="${op}"><i style="background:${PAL[i%PAL.length]}"></i><span>${esc(k)}<small class="num">${Math.round(v/tot*100)}%</small></span><b class="num">${yen(v)}</b><em aria-hidden="true">›</em></button>${op?`<ul class="list cdet">${its.map(t=>itemHTML(t).replace('<div class="tx">',`<div class="tx"><small>${mdw(t.date)}</small>`)).join('')}</ul>`:''}</li>`}).join('')}</ul></div>`;
+  const segs=arr.map(([k,v])=>{const len=v/tot*C;const el=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${catColor(type,k)}" stroke-width="34" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=len;return el}).join('');
+  return `<div class="pie"><svg viewBox="0 0 180 180" role="img" aria-label="${label}のカテゴリ別円グラフ">${segs}<text x="90" y="84" text-anchor="middle" class="pl">${label}合計</text><text x="90" y="106" text-anchor="middle" class="pv">${yen(tot)}</text></svg>${catList(arr,tot,type,real)}</div>`;
 }
+const BACK=6,FWD=6;
 function renderTrend(){
-  const dm=dayMap(),months=[];
-  const cy=now.getFullYear(),cm=now.getMonth()+1;
-  for(let i=11;i>=0;i--){let y=cy,m=cm-i;while(m<1){m+=12;y--}const pre=y+'-'+pad(m)+'-';let inc=0,out=0;
-    for(const k in dm)if(k.startsWith(pre)){inc+=dm[k].inc;out+=dm[k].out+dm[k].bill}months.push({y,m,inc,out})}
-  const mx=Math.max(1,...months.map(x=>Math.max(x.inc,x.out)));
-  const used=months.filter(x=>x.inc||x.out),avg=k=>used.length?used.reduce((a,x)=>a+x[k],0)/used.length:0;
-  let h=`<div class="tr" role="img" aria-label="今月までの12か月の収入と支出">${months.map(x=>`<button type="button" class="tc${x.y===ui.y&&x.m===ui.m?' on':''}" data-ym="${x.y}-${x.m}" aria-label="${x.y}年${x.m}月 収入${yen(x.inc)} 支出${yen(x.out)}"><span class="bs"><i class="bi" style="height:${(x.inc/mx*100).toFixed(1)}%"></i><i class="bo" style="height:${(x.out/mx*100).toFixed(1)}%"></i></span><small>${x.m===1||x===months[0]?`<em>${String(x.y).slice(2)}/</em>`:''}${x.m}</small></button>`).join('')}</div>`;
-  h+=`<div class="tl"><span><i class="bi"></i>収入</span><span><i class="bo"></i>支出（カードは引き落とし月）</span></div>`;
-  h+=`<div class="sum2"><div><span>平均収入</span><b class="num" style="color:var(--in)">${yen(avg('inc'))}</b></div><div><span>平均支出</span><b class="num" style="color:var(--red)">${yen(avg('out'))}</b></div><div><span>平均収支</span><b class="num">${(avg('inc')-avg('out')<0?'−':'')+yen(Math.abs(avg('inc')-avg('out')))}</b></div></div>`;
-  h+='<div class="gh"><span>月</span><span>収入 ／ 支出 ／ 収支</span></div><ul class="list">'+[...months].reverse().map(x=>{const b=x.inc-x.out;return `<li class="trow${x.y===ui.y&&x.m===ui.m?' on':''}" data-ym="${x.y}-${x.m}"><span>${x.y}年${x.m}月</span><span class="num"><em style="color:var(--in)">${yen(x.inc)}</em> ／ <em style="color:var(--red)">${yen(x.out)}</em> ／ <b style="${b<0?'color:var(--red)':''}">${(b<0?'−':'')+yen(Math.abs(b))}</b></span></li>`}).join('')+'</ul>';
-  h+='<p class="note">今月までの12か月分を表示しています。棒や月をタップすると、上の合計欄がその月に切り替わります（グラフの範囲は変わりません）。</p>';
+  const months=[];
+  for(let i=-BACK;i<=FWD;i++){let y=ui.y,m=ui.m+i;while(m<1){m+=12;y--}while(m>12){m-=12;y++}const d=monthData(y,m);months.push({y,m,d})}
+  const mx=Math.max(1,...months.map(x=>Math.max(x.d.in.tot,x.d.out.tot)));
+  const stack=(x,type)=>{const a=x.d[type].arr,t=x.d[type].tot;return `<i class="stk ${type}" style="height:${(t/mx*100).toFixed(1)}%">${[...a].reverse().map(([k,v])=>`<i style="flex:${v};background:${catColor(type,k)}"></i>`).join('')}</i>`};
+  let h=`<div class="tr" role="img" aria-label="${ui.y}年${ui.m}月を中心にした収入と支出の推移">${months.map(x=>{const f=x.y===ui.y&&x.m===ui.m,fut=x.y*12+x.m>now.getFullYear()*12+now.getMonth()+1;
+    return `<button type="button" class="tc${f?' on':''}${fut?' fut':''}" data-ym="${x.y}-${x.m}" aria-label="${x.y}年${x.m}月 収入${yen(x.d.in.tot)} 支出${yen(x.d.out.tot)}"><span class="bs">${stack(x,'in')}${stack(x,'out')}</span><small>${x.m===1||x===months[0]?`<em>${String(x.y).slice(2)}/</em>`:''}${x.m}</small></button>`}).join('')}</div>`;
+  h+=`<div class="tl"><span>各月の左の棒が収入、右の棒が支出（色はカテゴリ）</span></div>`;
+  const f=months[BACK].d;
+  for(const type of['out','in']){const lb=type==='out'?'支出':'収入',x=f[type];
+    h+=`<div class="gh" style="margin-top:${type==='out'?18:26}px"><span>${ui.m}月の${lb}</span><span class="num">${yen(x.tot)}</span></div>`;
+    h+=x.tot?catList(x.arr,x.tot,type,f.real):`<p class="empty">この月の${lb}はまだありません。</p>`}
+  h+='<p class="note">左右にスワイプすると、選ぶ月が1か月ずつ動きます。棒をタップしてもその月に移れます。</p>';
   return h;
 }
 function renderPie(){return renderCat('out')+renderCat('in')}
-function renderList(){
-  return `<div class="gh" style="margin-top:8px"><span>今月までの12か月の推移</span></div>`+renderTrend();
-}
+function renderList(){return renderTrend()}
 function renderCat(type){
-  const pre=ui.y+'-'+pad(ui.m)+'-';
-  const isCard=t=>t.type==='out'&&t.pay&&t.pay!=='cash'&&S.cards[t.pay];
-  /* 支出: this month's cash spending + card spending whose payment falls in this month (same as the header) */
-  const real=Object.values(S.tx).filter(t=>isCard(t)?payDate(S.cards[t.pay],t.date).pay.startsWith(pre):t.date.startsWith(pre));
-  const agg=type=>{const o={};let t=0;for(const x of real)if(x.type===type){const k=x.cat||'その他';o[k]=(o[k]||0)+Number(x.amount);t+=Number(x.amount)}return[Object.entries(o).sort((a,b)=>b[1]-a[1]),t]};
-  const [a,t]=agg(type),lb=type==='out'?'支出':'収入';
+  const d=monthData(ui.y,ui.m),x=d[type],lb=type==='out'?'支出':'収入';
   let h=`<div class="gh" style="margin-top:${type==='out'?8:26}px"><span>${ui.m}月の${lb}</span></div>`;
-  h+=t?donut(a,t,lb,type,real)+`<p class="note" style="margin-top:4px">カテゴリをタップすると明細が開きます。${type==='out'?'上の合計欄と同じく、カードで払った分は引き落としの月に入れています（今月引き落とされる分は先月使った分などです）。':''}</p>`:`<p class="empty">この月の${lb}はまだありません。</p>`;
+  h+=x.tot?donut(x.arr,x.tot,lb,type,d.real)+`<p class="note" style="margin-top:4px">カテゴリをタップすると明細が開きます。${type==='out'?'上の合計欄と同じく、カードで払った分は引き落としの月に入れています（今月引き落とされる分は先月使った分などです）。':''}</p>`:`<p class="empty">この月の${lb}はまだありません。</p>`;
   return h;
 }
 function renderCards(){
@@ -649,7 +659,7 @@ $('fab').addEventListener('click',()=>openTx());
 applySet();
 /* swipe months on calendar and graph: follows the finger */
 let sx=null,sy=0,lock=null,dx=0;
-M.addEventListener('touchstart',e=>{if(busy||ui.view==='set'||ui.view==='list'||e.touches.length>1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=null;dx=0;M.style.transition='none'},{passive:true});
+M.addEventListener('touchstart',e=>{if(busy||ui.view==='set'||e.touches.length>1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=null;dx=0;M.style.transition='none'},{passive:true});
 M.addEventListener('touchmove',e=>{if(sx==null)return;dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy;
   if(lock===null&&Math.abs(dx)+Math.abs(dy)>8)lock=Math.abs(dx)>Math.abs(dy)?'h':'v';
   if(lock==='h'){M.style.transform=`translateX(${dx}px)`;M.style.opacity=String(1-Math.min(Math.abs(dx)/innerWidth,1)*.5)}},{passive:true});
