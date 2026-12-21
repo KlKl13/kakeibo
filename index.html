@@ -283,12 +283,12 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
     <input id="fxName" placeholder="例：家賃、Netflix、給料" maxlength="30">
     <div class="two">
       <div><label for="fxDay">毎月の日付</label><select id="fxDay"></select></div>
-      <div><label for="fxStart">開始する月</label><input type="month" id="fxStart"></div>
+      <div><label for="fxSY">開始する月</label><div class="two" style="gap:6px"><select id="fxSY" aria-label="開始する年"></select><select id="fxSM" aria-label="開始する月"></select></div></div>
     </div>
     <div id="fxPayBox"><label>支払い方法</label><div class="chips" id="fxPay"></div></div>
     <label>カテゴリ</label>
     <div class="chips" id="fxCats"></div>
-    <p class="hint">開始する月から毎月、その日付で自動で記録されます。今月分は登録した時点で入ります。</p>
+    <p class="hint">開始する月から毎月、その日付で自動で記録されます。1年先の分まで前もってカレンダーに入り、月日が進むと自動で先へ延びます。</p>
     <button class="btn red" type="submit">保存</button>
     <button class="btn del" type="button" id="fxDel" hidden>この固定費を削除</button>
   </form>
@@ -380,18 +380,30 @@ function dayMap(){
 }
 
 /* fixed costs: create this month's entries (through month end) once */
+const AHEAD=12;
+const ymNum=(y,m)=>y*12+m-1;
 function genFixed(){
-  const y=now.getFullYear(),m=now.getMonth()+1;let ch=false;
+  const end=ymNum(now.getFullYear(),now.getMonth()+1)+AHEAD;let ch=false;
   for(const f of Object.values(S.fixed)){
+    if(!/^\d{4}-\d{2}$/.test(f.start||''))continue;
+    const before=Object.keys(S.tx).length;dropFixed(f.id,f.start,null);if(Object.keys(S.tx).length!==before)ch=true;
     let [sy,sm]=f.start.split('-').map(Number);
-    while(sy<y||sy===y&&sm<=m){
-      const key=f.id+':'+sy+'-'+pad(sm);
-      if(!S.gen[key]){const L=last(sy,sm);const d=ds(sy,sm,f.day>=31?L:Math.min(f.day,L));
-        S.tx['fx_'+key.replace(':','_')]={id:'fx_'+key.replace(':','_'),type:f.type,amount:f.amount,date:d,cat:f.cat,memo:f.name,pay:f.type==='in'?'cash':f.pay,fixed:f.id,ts:Date.now()};S.gen[key]=1;ch=true}
-      sm++;if(sm>12){sm=1;sy++}
+    for(let n=ymNum(sy,sm);n<=end;n++){
+      const y=Math.floor(n/12),m=n%12+1,key=f.id+':'+y+'-'+pad(m);
+      if(S.gen[key])continue;
+      const L=last(y,m),id='fx_'+f.id+'_'+y+'-'+pad(m);
+      S.tx[id]={id,type:f.type,amount:f.amount,date:ds(y,m,f.day>=31?L:Math.min(f.day,L)),cat:f.cat,memo:f.name,pay:f.type==='in'?'cash':f.pay,fixed:f.id,ts:Date.now()};
+      S.gen[key]=1;ch=true;
     }
   }
   if(ch)saveLocal();
+}
+/* remove a rule's entries: all before its start month, and (when from is given) those dated on/after from */
+function dropFixed(fid,start,from){
+  const sn=start?ymNum(...start.split('-').map(Number)):null;
+  for(const [k,t] of Object.entries(S.tx)){if(t.fixed!==fid)continue;const p=parse(t.date),n=ymNum(p.y,p.m);
+    if(sn!==null&&n<sn||from&&t.date>=from){delete S.tx[k];delete S.gen[fid+':'+p.y+'-'+pad(p.m)]}}
+  for(const k of Object.keys(S.gen))if(k.startsWith(fid+':')&&sn!==null){const [y,m]=k.split(':')[1].split('-').map(Number);if(ymNum(y,m)<sn)delete S.gen[k]}
 }
 /* rendering */
 function header(){
@@ -597,19 +609,22 @@ function drawFx(){$('fxType').querySelectorAll('button').forEach(b=>b.setAttribu
 function openFx(f){fEdit=f||null;$('fxH').textContent=f?'固定費を編集':'固定費を追加';$('fxDel').hidden=!f;
   fType=f?f.type:'out';fCat=f?f.cat:'';fPay=f&&S.cards[f.pay]?f.pay:'cash';
   $('fxAmt').value=f?Number(f.amount).toLocaleString('ja-JP'):'';$('fxName').value=f?f.name||'':'';$('fxDay').value=f?f.day:27;
-  $('fxStart').value=f?f.start:ui.y+'-'+pad(ui.m);drawFx();open('fxS')}
+  {const st=f?f.start:todayS.slice(0,7),[yy,mm]=st.split('-').map(Number),cy=now.getFullYear();
+    $('fxSY').innerHTML=[...new Set([...Array(6)].map((_,i)=>cy-2+i).concat([yy]))].sort((a,b)=>a-b).map(y=>`<option value="${y}">${y}年</option>`).join('');
+    $('fxSM').innerHTML=[...Array(12)].map((_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');$('fxSY').value=yy;$('fxSM').value=mm}
+  drawFx();open('fxS')}
 $('fxType').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fType=b.dataset.v;fCat='';drawFx()}});
 $('fxCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fCat=b.textContent;drawFx()}});
 $('fxPay').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fPay=b.dataset.p;drawFx()}});
 $('fxAmt').addEventListener('input',e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v?Number(v).toLocaleString('ja-JP'):''});
 $('fxF').addEventListener('submit',e=>{e.preventDefault();const a=Number($('fxAmt').value.replace(/[^\d]/g,''));if(!a){$('fxAmt').focus();return}
-  const st=/^\d{4}-\d{2}$/.test($('fxStart').value)?$('fxStart').value:todayS.slice(0,7);
+  const st=$('fxSY').value+'-'+pad(+$('fxSM').value);
   const o={id:fEdit?fEdit.id:uid(),type:fType,amount:a,name:$('fxName').value.trim().slice(0,30),day:+$('fxDay').value,start:st,cat:fCat,pay:fType==='in'?'cash':fPay};
   S.fixed[o.id]=o;
-  /* update entries already made for this rule from today on */
-  for(const t of Object.values(S.tx))if(t.fixed===o.id&&t.date>=todayS){const p=parse(t.date),L=last(p.y,p.m);S.tx[t.id]={...t,type:o.type,amount:o.amount,cat:o.cat,memo:o.name,pay:o.pay,date:ds(p.y,p.m,o.day>=31?L:Math.min(o.day,L))}}
+  /* on edit: rebuild entries from this month on, and drop any before the start month; past months stay as history */
+  if(fEdit)dropFixed(o.id,o.start,todayS.slice(0,8)+'01');
   close();genFixed();saveLocal();render()});
-$('fxDel').addEventListener('click',()=>{const f=fEdit;confirmDel(`「${f.name||f.cat}」の自動入力をやめます。これまでに入った記録はそのまま残ります。`,()=>{delete S.fixed[f.id];saveLocal();render()})});
+$('fxDel').addEventListener('click',()=>{const f=fEdit;confirmDel(`「${f.name||f.cat}」の自動入力をやめます。今月以降の予定の記録は消え、先月までの記録は残ります。`,()=>{dropFixed(f.id,null,todayS.slice(0,8)+'01');delete S.fixed[f.id];saveLocal();render()})});
 
 /* main interactions */
 $('gmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ui.gmode=b.dataset.v;ui.openCat=null;render()}});
