@@ -145,6 +145,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .srow small{color:var(--grey);font-size:13px}
 .sec{font-size:13px;font-weight:700;color:var(--grey);margin:18px 0 4px}
+#fxDay,#fxSY,#fxSM{padding:0 8px}
 input:focus,select:focus{border-color:var(--ink);outline:none}
 .amt{display:flex;align-items:center;gap:6px;border-bottom:3px solid var(--ink);padding:6px 0}
 .amt span{font:800 28px/1 Archivo,sans-serif}
@@ -281,9 +282,9 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
     <div class="amt"><span>¥</span><input id="fxAmt" class="num" inputmode="numeric" placeholder="0" aria-label="金額" required></div>
     <label for="fxName">名前</label>
     <input id="fxName" placeholder="例：家賃、Netflix、給料" maxlength="30">
-    <div class="two">
+    <div class="two" style="grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr)">
       <div><label for="fxDay">毎月の日付</label><select id="fxDay"></select></div>
-      <div><label for="fxSY">開始する月</label><div class="two" style="gap:6px"><select id="fxSY" aria-label="開始する年"></select><select id="fxSM" aria-label="開始する月"></select></div></div>
+      <div><label for="fxSY">開始する月</label><div class="two" style="gap:6px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><select id="fxSY" aria-label="開始する年"></select><select id="fxSM" aria-label="開始する月"></select></div></div>
     </div>
     <div id="fxPayBox"><label>支払い方法</label><div class="chips" id="fxPay"></div></div>
     <label>カテゴリ</label>
