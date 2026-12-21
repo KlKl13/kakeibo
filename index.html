@@ -62,9 +62,9 @@ header.onset .mrow,header.onset .sum{display:none}
 .wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wk{padding:8px 0 4px;font-size:13px;color:var(--grey);text-align:center;font-weight:700}
 .wk .sun{color:var(--red)}.wk .sat{color:var(--in)}
-.grid{border-left:1px solid var(--line)}
+.grid{border-left:1px solid var(--line);border-top:1px solid var(--line)}
 .day{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;min-height:74px;padding:4px 3px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden}
-.day.x{opacity:.3}
+.day.x{background:light-dark(#fafafa,#141414)}.day.x>*{opacity:.35}
 .day .d{font:700 14px/1.2 Archivo,sans-serif;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
 .day.sun .d{color:var(--red)}.day.sat .d{color:var(--in)}
 .day.td .d{background:var(--ink);color:var(--bg)}
