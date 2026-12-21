@@ -649,7 +649,7 @@ $('fab').addEventListener('click',()=>openTx());
 applySet();
 /* swipe months on calendar and graph: follows the finger */
 let sx=null,sy=0,lock=null,dx=0;
-M.addEventListener('touchstart',e=>{if(busy||ui.view==='set'||e.touches.length>1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=null;dx=0;M.style.transition='none'},{passive:true});
+M.addEventListener('touchstart',e=>{if(busy||ui.view==='set'||ui.view==='list'&&ui.gmode==='trend'||e.touches.length>1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=null;dx=0;M.style.transition='none'},{passive:true});
 M.addEventListener('touchmove',e=>{if(sx==null)return;dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy;
   if(lock===null&&Math.abs(dx)+Math.abs(dy)>8)lock=Math.abs(dx)>Math.abs(dy)?'h':'v';
   if(lock==='h'){M.style.transform=`translateX(${dx}px)`;M.style.opacity=String(1-Math.min(Math.abs(dx)/innerWidth,1)*.5)}},{passive:true});
