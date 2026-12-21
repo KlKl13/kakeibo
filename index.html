@@ -116,7 +116,7 @@ nav button[aria-current=page] svg{color:var(--acc)}
 .sh h2{margin:0;font-size:20px;font-weight:900}
 label{display:block;font-size:13px;font-weight:700;color:var(--grey);margin:14px 0 6px}
 input,select,textarea{width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
-input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:48px}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:48px}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 .pn{overflow-x:hidden}
 .cr{display:flex;gap:6px;align-items:center;padding:4px 0}
@@ -228,6 +228,28 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
   </form>
 </div>
 
+<div class="sheet" id="fxS" role="dialog" aria-modal="true" aria-labelledby="fxH">
+  <div class="bd" data-close></div>
+  <form class="pn" id="fxF" autocomplete="off">
+    <div class="grab"></div>
+    <div class="sh"><h2 id="fxH">固定費を追加</h2><button type="button" class="ib" data-close aria-label="閉じる">×</button></div>
+    <div class="seg io" id="fxType"><button type="button" data-v="out" aria-pressed="true">支出</button><button type="button" data-v="in" aria-pressed="false">収入</button></div>
+    <div class="amt"><span>¥</span><input id="fxAmt" class="num" inputmode="numeric" placeholder="0" aria-label="金額" required></div>
+    <label for="fxName">名前</label>
+    <input id="fxName" placeholder="例：家賃、Netflix、給料" maxlength="30">
+    <div class="two">
+      <div><label for="fxDay">毎月の日付</label><select id="fxDay"></select></div>
+      <div><label for="fxStart">開始する月</label><input type="month" id="fxStart"></div>
+    </div>
+    <div id="fxPayBox"><label>支払い方法</label><div class="chips" id="fxPay"></div></div>
+    <label>カテゴリ</label>
+    <div class="chips" id="fxCats"></div>
+    <p class="hint">開始する月から毎月、その日付で自動で記録されます。今月分は登録した時点で入ります。</p>
+    <button class="btn red" type="submit">保存</button>
+    <button class="btn del" type="button" id="fxDel" hidden>この固定費を削除</button>
+  </form>
+</div>
+
 <div class="sheet" id="cfS" role="dialog" aria-modal="true" aria-labelledby="cfH">
   <div class="bd" data-close></div>
   <div class="pn">
@@ -262,8 +284,8 @@ const md=s=>{const p=parse(s);return p.m+'/'+p.d};
 const mdw=s=>{const p=parse(s);return p.m+'月'+p.d+'日('+wd[new Date(p.y,p.m-1,p.d).getDay()]+')'};
 
 /* state */
-let S={tx:{},cards:{},set:{}};
-try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r)S={tx:r.tx||{},cards:r.cards||{},set:r.set||{}}}catch(e){}
+let S={tx:{},cards:{},set:{},fixed:{},gen:{}};
+try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r)S={tx:r.tx||{},cards:r.cards||{},set:r.set||{},fixed:r.fixed||{},gen:r.gen||{}}}catch(e){}
 const G=k=>S.set[k]??(Array.isArray(DEF[k])?[...DEF[k]]:DEF[k]);
 const OUTC_=()=>G('out'),INC_=()=>G('inc');
 function applySet(){const r=document.documentElement.style;r.setProperty('--acc',G('acc'));r.setProperty('--red',G('ex'));
@@ -313,6 +335,20 @@ function dayMap(){
   return m;
 }
 
+/* fixed costs: create this month's entries (through month end) once */
+function genFixed(){
+  const y=now.getFullYear(),m=now.getMonth()+1;let ch=false;
+  for(const f of Object.values(S.fixed)){
+    let [sy,sm]=f.start.split('-').map(Number);
+    while(sy<y||sy===y&&sm<=m){
+      const key=f.id+':'+sy+'-'+pad(sm);
+      if(!S.gen[key]){const L=last(sy,sm);const d=ds(sy,sm,f.day>=31?L:Math.min(f.day,L));
+        S.tx['fx_'+key.replace(':','_')]={id:'fx_'+key.replace(':','_'),type:f.type,amount:f.amount,date:d,cat:f.cat,memo:f.name,pay:f.type==='in'?'cash':f.pay,fixed:f.id,ts:Date.now()};S.gen[key]=1;ch=true}
+      sm++;if(sm>12){sm=1;sy++}
+    }
+  }
+  if(ch)saveLocal();
+}
 /* rendering */
 function header(){
   $('mt').innerHTML=ui.y+'<small>年</small>'+ui.m+'<small>月</small>';
@@ -329,7 +365,7 @@ function itemHTML(t){
   if(t.auto){const c=S.cards[t.card];
     return `<li class="it out auto" data-card="${esc(t.card)}"><div class="tag">引落</div><div class="tx"><b>${esc(c?c.name:'カード')} 引き落とし</b><small>${md(t.from)}〜${md(t.to)} 利用分・${t.n}件（自動）</small></div><div class="am num">−${yen(t.amount)}</div></li>`}
   const card=t.type==='out'&&t.pay&&t.pay!=='cash'&&S.cards[t.pay];
-  let sub=esc(t.memo||'');
+  let sub=(t.fixed?'固定・':'')+esc(t.memo||'');
   if(card){const b=payDate(card,t.date);sub=(sub?sub+'・':'')+esc(card.name)+' → '+md(b.pay)+'に引き落とし'}
   return `<li class="it ${t.type}${card?' cu':''}" data-id="${esc(t.id)}"><div class="tag">${card?'カード':t.type==='in'?'収入':'支出'}</div><div class="tx"><b>${esc(t.cat||'その他')}</b>${sub?`<small>${sub}</small>`:''}</div><div class="am num">${t.type==='in'?'+':'−'}${yen(t.amount)}</div></li>`;
 }
@@ -404,6 +440,10 @@ function renderSet(){
   const cs=Object.values(S.cards).sort((a,b)=>(a.ts||0)-(b.ts||0));
   let h='<div class="gh" style="margin-top:8px"><span>カード</span></div>';
   h+=renderCards();
+  const fx=Object.values(S.fixed).sort((a,b)=>a.day-b.day);
+  h+='<div class="gh" style="margin-top:22px"><span>固定費・毎月の収入</span></div>';
+  h+=fx.map(f=>`<div class="srow" data-fx="${esc(f.id)}"><div><b>${esc(f.name||f.cat)}</b><br><small>毎月${f.day>=31?'末':f.day+'日'}・${esc(f.cat)}${f.type==='out'&&S.cards[f.pay]?'・'+esc(S.cards[f.pay].name):''}</small></div><b class="num" style="color:var(${f.type==='in'?'--in':'--red'})">${f.type==='in'?'+':'−'}${yen(f.amount)}</b></div>`).join('')||'<p class="empty">家賃やサブスク、給料などを登録すると、毎月その日に自動で記録されます。</p>';
+  h+='<button class="btn" id="addFx">＋ 固定費・毎月の収入を追加</button>';
   h+=cats('out','支出カテゴリ')+cats('inc','収入カテゴリ');
   h+='<div class="gh" style="margin-top:12px"><span>色</span></div><p class="sec">テーマ色（ボタンや上の帯）</p>'+sw('acc',ACC)+'<p class="sec">支出の色</p>'+sw('ex',EXC)+'<p class="sec">収入の色</p>'+sw('ic',INCC);
   h+=`<div class="gh" style="margin-top:12px"><span>表示</span></div><p class="sec">画面の明るさ</p><div class="seg" data-seg="theme">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${G('theme')===v}">${l}</button>`).join('')}</div><p class="sec">週の始まり</p><div class="seg" data-seg="wk">${[[0,'日曜'],[1,'月曜']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${G('wk')===v}">${l}</button>`).join('')}</div>`;
@@ -429,8 +469,9 @@ function open(id){$(id).classList.add('on');setTimeout(()=>$(id).querySelector('
 function close(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'))}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-function setType(t){txType=t;$('txType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('payBox').hidden=t==='in';
-  const list=t==='in'?INC_():OUTC_();if(!list.includes(txCat))txCat=list[0];drawCats();payHint()}
+function lastCat(t){let o={};try{o=JSON.parse(localStorage.getItem('kakeibo.lastCat')||'{}')}catch(_){}const l=t==='in'?INC_():OUTC_();return l.includes(o[t])?o[t]:l[0]}
+function setType(t,keep){txType=t;$('txType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('payBox').hidden=t==='in';
+  const list=t==='in'?INC_():OUTC_();if(!keep||!list.includes(txCat))txCat=lastCat(t);drawCats();payHint()}
 function drawCats(){const list=txType==='in'?INC_():OUTC_();$('txCats').innerHTML=list.map(c=>`<button type="button" aria-pressed="${c===txCat}">${esc(c)}</button>`).join('')}
 let txPay='cash',payOrder=[];
 function drawPay(sel,reorder){
@@ -441,10 +482,10 @@ function payHint(){const c=S.cards[txPay];const d=$('txDate').value;
   $('payHint').innerHTML=txType==='out'&&c&&d?`この支出は <b>${mdw(payDate(c,d).pay)}</b> の引き落としに自動で合算されます。`:Object.keys(S.cards).length?'':'カード払いを選ぶには「設定」でカードを登録してください。'}
 function openTx(t){
   edit=t||null;$('txH').textContent=t?'記録を編集':'記録を追加';$('txDel').hidden=!t;
-  txType=t?t.type:'out';txCat=t?t.cat:(txType==='in'?INC_()[0]:OUTC_()[0]);
+  txType=t?t.type:'out';txCat=t?t.cat:lastCat(txType);
   $('txAmt').value=t?Number(t.amount).toLocaleString('ja-JP'):'';$('txDate').value=t?t.date:ui.sel;$('txMemo').value=t?t.memo||'':'';
   let lp='cash';try{lp=localStorage.getItem('kakeibo.lastPay')||'cash'}catch(_){}
-  drawPay(t?t.pay:lp,true);setType(txType);open('txS');
+  drawPay(t?t.pay:lp,true);setType(txType,!!t);open('txS');
 }
 $('txType').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.v)});
 $('txCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){txCat=b.textContent;drawCats()}});
@@ -453,7 +494,7 @@ $('txAmt').addEventListener('input',e=>{const v=e.target.value.replace(/[^\d]/g,
 $('txF').addEventListener('submit',e=>{e.preventDefault();
   const a=Number($('txAmt').value.replace(/[^\d]/g,''));if(!a){$('txAmt').focus();return}
   const pay=txType==='in'?'cash':txPay;
-  try{localStorage.setItem('kakeibo.lastPay',pay)}catch(_){}
+  try{localStorage.setItem('kakeibo.lastPay',pay);let lc={};try{lc=JSON.parse(localStorage.getItem('kakeibo.lastCat')||'{}')}catch(_){}lc[txType]=txCat;localStorage.setItem('kakeibo.lastCat',JSON.stringify(lc))}catch(_){}
   const o={id:edit?edit.id:uid(),type:txType,amount:a,date:$('txDate').value||ui.sel,cat:txCat,memo:$('txMemo').value.trim().slice(0,80),pay,ts:edit?.ts||Date.now()};
   ui.sel=o.date;const p=parse(o.date);ui.y=p.y;ui.m=p.m;close();put('tx',o);
 });
@@ -479,6 +520,30 @@ $('cdF').addEventListener('submit',e=>{e.preventDefault();const n=$('cdName').va
 $('cdDel').addEventListener('click',()=>{const c=cEdit;const n=Object.values(S.tx).filter(t=>t.pay===c.id).length;
   confirmDel(`「${c.name}」を削除します。${n?`このカードで払った${n}件の記録は「現金・口座」払いとして残ります。`:''}`,()=>{for(const t of Object.values(S.tx))if(t.pay===c.id)S.tx[t.id]={...t,pay:'cash'};del('cards',c.id)})});
 
+/* fixed sheet */
+let fEdit=null,fType='out',fCat='',fPay='cash';
+$('fxDay').innerHTML=[...Array(30)].map((_,i)=>`<option value="${i+1}">${i+1}日</option>`).join('')+'<option value="31">月末</option>';
+function drawFx(){$('fxType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fType));$('fxPayBox').hidden=fType==='in';
+  const l=fType==='in'?INC_():OUTC_();if(!l.includes(fCat))fCat=l[0];
+  $('fxCats').innerHTML=l.map(c=>`<button type="button" aria-pressed="${c===fCat}">${esc(c)}</button>`).join('');
+  $('fxPay').innerHTML=['cash',...Object.keys(S.cards)].map(v=>`<button type="button" data-p="${esc(v)}" aria-pressed="${v===fPay}">${v==='cash'?'現金・口座':'<i class="cg"></i>'+esc(S.cards[v].name)}</button>`).join('')}
+function openFx(f){fEdit=f||null;$('fxH').textContent=f?'固定費を編集':'固定費を追加';$('fxDel').hidden=!f;
+  fType=f?f.type:'out';fCat=f?f.cat:'';fPay=f&&S.cards[f.pay]?f.pay:'cash';
+  $('fxAmt').value=f?Number(f.amount).toLocaleString('ja-JP'):'';$('fxName').value=f?f.name||'':'';$('fxDay').value=f?f.day:27;
+  $('fxStart').value=f?f.start:ui.y+'-'+pad(ui.m);drawFx();open('fxS')}
+$('fxType').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fType=b.dataset.v;fCat='';drawFx()}});
+$('fxCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fCat=b.textContent;drawFx()}});
+$('fxPay').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fPay=b.dataset.p;drawFx()}});
+$('fxAmt').addEventListener('input',e=>{const v=e.target.value.replace(/[^\d]/g,'');e.target.value=v?Number(v).toLocaleString('ja-JP'):''});
+$('fxF').addEventListener('submit',e=>{e.preventDefault();const a=Number($('fxAmt').value.replace(/[^\d]/g,''));if(!a){$('fxAmt').focus();return}
+  const st=/^\d{4}-\d{2}$/.test($('fxStart').value)?$('fxStart').value:todayS.slice(0,7);
+  const o={id:fEdit?fEdit.id:uid(),type:fType,amount:a,name:$('fxName').value.trim().slice(0,30),day:+$('fxDay').value,start:st,cat:fCat,pay:fType==='in'?'cash':fPay};
+  S.fixed[o.id]=o;
+  /* update entries already made for this rule from today on */
+  for(const t of Object.values(S.tx))if(t.fixed===o.id&&t.date>=todayS){const p=parse(t.date),L=last(p.y,p.m);S.tx[t.id]={...t,type:o.type,amount:o.amount,cat:o.cat,memo:o.name,pay:o.pay,date:ds(p.y,p.m,o.day>=31?L:Math.min(o.day,L))}}
+  close();genFixed();saveLocal();render()});
+$('fxDel').addEventListener('click',()=>{const f=fEdit;confirmDel(`「${f.name||f.cat}」の自動入力をやめます。これまでに入った記録はそのまま残ります。`,()=>{delete S.fixed[f.id];saveLocal();render()})});
+
 /* main interactions */
 $('main').addEventListener('click',e=>{
   const d=e.target.closest('.day');if(d){ui.sel=d.dataset.d;const p=parse(ui.sel);if(p.m!==ui.m){ui.y=p.y;ui.m=p.m}render();return}
@@ -486,6 +551,8 @@ $('main').addEventListener('click',e=>{
   const f=e.target.closest('#flt button');if(f){ui.filter=f.dataset.v;render();return}
   const ed=e.target.closest('[data-edit]');if(ed){openCard(S.cards[ed.dataset.edit]);return}
   if(e.target.closest('#addCard'))openCard();
+  const fxr=e.target.closest('[data-fx]');if(fxr){openFx(S.fixed[fxr.dataset.fx]);return}
+  if(e.target.closest('#addFx'))openFx();
   const w=e.target.closest('[data-sw]');if(w){setS(w.dataset.sw,w.dataset.c);return}
   const sg=e.target.closest('[data-seg] button');if(sg){const k=sg.parentElement.dataset.seg;setS(k,k==='wk'?Number(sg.dataset.v):sg.dataset.v);return}
   const mv=e.target.closest('[data-mv]');if(mv){const k=mv.dataset.mv,i=+mv.dataset.i,j=i+ +mv.dataset.d,l=G(k);[l[i],l[j]]=[l[j],l[i]];setS(k,l);return}
@@ -501,14 +568,14 @@ $('main').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if
 if(e.target.id==='bkFile'&&e.target.files[0])restore(e.target.files[0])});
 async function backup(){
   const d=new Date(),name='kakeibo-'+ds(d.getFullYear(),d.getMonth()+1,d.getDate())+'.json';
-  const blob=new Blob([JSON.stringify({app:'kakeibo',v:1,saved:Date.now(),tx:S.tx,cards:S.cards,set:S.set})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'kakeibo',v:1,saved:Date.now(),tx:S.tx,cards:S.cards,set:S.set,fixed:S.fixed,gen:S.gen})],{type:'application/json'});
   const f=new File([blob],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});$('bkMsg').textContent='バックアップを書き出しました。';return}}catch(err){if(err.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
   $('bkMsg').textContent=name+' を保存しました。';
 }
 function restore(file){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='kakeibo'||typeof o.tx!=='object')throw 0;
-  const n=Object.keys(o.tx).length;confirmDel(`バックアップ（記録${n}件）で今のデータを置き換えます。`,()=>{S={tx:o.tx||{},cards:o.cards||{},set:o.set||{}};saveLocal();applySet();render();$('bkMsg').textContent='復元しました。'})}
+  const n=Object.keys(o.tx).length;confirmDel(`バックアップ（記録${n}件）で今のデータを置き換えます。`,()=>{S={tx:o.tx||{},cards:o.cards||{},set:o.set||{},fixed:o.fixed||{},gen:o.gen||{}};genFixed();saveLocal();applySet();render();$('bkMsg').textContent='復元しました。'})}
   catch(_){$('bkMsg').textContent='このファイルは読み込めませんでした。'}};r.readAsText(file)}
 function shiftM(k){ui.m+=k;if(ui.m>12){ui.m=1;ui.y++}if(ui.m<1){ui.m=12;ui.y--}
   const p=parse(ui.sel);ui.sel=ds(ui.y,ui.m,Math.min(p.d,last(ui.y,ui.m)));render()}
@@ -536,7 +603,7 @@ function endSwipe(){if(sx==null)return;const was=lock;sx=null;if(was!=='h')retur
   if(Math.abs(dx)>60)slide(dx<0?1:-1);else{M.style.transition='transform .2s ease-out,opacity .2s';M.style.transform='';M.style.opacity=''}}
 M.addEventListener('touchend',endSwipe,{passive:true});M.addEventListener('touchcancel',endSwipe,{passive:true});
 
-render();
+genFixed();render();
 try{navigator.storage?.persist?.()}catch(_){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
