@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#8a8a8a,#8f8f8f);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--in:light-dark(#0047c2,#6fa3ff);--nav:64px}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#8a8a8a,#8f8f8f);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--acc:#e4002b;--in:light-dark(#0047c2,#6fa3ff);--nav:64px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -24,8 +24,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans JP"
 .num{font-family:Archivo,"Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;font-stretch:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 0;border-top:6px solid var(--red)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 0;border-top:6px solid var(--acc)}
 .mrow{display:flex;align-items:center;gap:4px}
 .mrow h1{margin:0;flex:1;font:800 34px/1.05 Archivo,"Noto Sans JP",sans-serif;font-stretch:112%;letter-spacing:-.01em}
 .mrow h1 small{font-size:17px;font-weight:700;margin-left:4px}
@@ -43,7 +43,7 @@ main{padding:0 16px calc(var(--nav) + env(safe-area-inset-bottom) + 90px);max-wi
 header>*{max-width:688px;margin-inline:auto}
 .wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wk{padding:8px 0 4px;font-size:13px;color:var(--grey);text-align:center;font-weight:700}
-.wk span:first-child{color:var(--red)}.wk span:last-child{color:var(--in)}
+.wk .sun{color:var(--red)}.wk .sat{color:var(--in)}
 .grid{border-left:1px solid var(--line)}
 .day{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;min-height:74px;padding:4px 3px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden}
 .day.x{opacity:.3}
@@ -76,14 +76,14 @@ header>*{max-width:688px;margin-inline:auto}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg.io button[aria-pressed=true][data-v=out]{background:var(--red);color:#fff}
 .seg.io button[aria-pressed=true][data-v=in]{background:var(--in);color:#fff}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;height:var(--nav);font-size:13px;font-weight:700;color:var(--grey);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=page]{color:var(--ink)}
-nav button[aria-current=page] svg{color:var(--red)}
-.fab{position:fixed;right:18px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px);z-index:7;width:62px;height:62px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:34px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+nav button[aria-current=page] svg{color:var(--acc)}
+.fab{position:fixed;right:18px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px);z-index:7;width:62px;height:62px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:34px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .ccard{border:2px solid var(--ink);border-radius:16px;padding:16px;margin:14px 0;position:relative;overflow:hidden}
-.ccard::before{content:"";position:absolute;inset:0 0 auto auto;width:76px;height:76px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%)}
+.ccard::before{content:"";position:absolute;inset:0 0 auto auto;width:76px;height:76px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%)}
 .ccard h3{margin:0;font-size:20px;font-weight:900;padding-right:70px}
 .ccard p{margin:4px 0 12px;color:var(--grey);font-size:14px;padding-right:70px}
 .ccard .bill{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:8px 0;gap:8px;font-size:14px;position:relative}
@@ -92,7 +92,7 @@ nav button[aria-current=page] svg{color:var(--red)}
 .ccard .ed{position:absolute;top:8px;right:8px;z-index:1;color:#fff}
 .btn{display:block;width:100%;height:50px;border-radius:12px;border:2px solid var(--ink);background:none;font-weight:700;font-size:16px;margin-top:12px}
 .btn.pri{background:var(--ink);color:var(--bg)}
-.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.del{border-color:var(--red);color:var(--red)}
 .note{font-size:13px;color:var(--grey);margin:16px 0 0}
 .sheet{position:fixed;inset:0;z-index:20;display:none}
@@ -106,6 +106,20 @@ nav button[aria-current=page] svg{color:var(--red)}
 .sh h2{margin:0;font-size:20px;font-weight:900}
 label{display:block;font-size:13px;font-weight:700;color:var(--grey);margin:14px 0 6px}
 input,select,textarea{width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:48px}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.pn{overflow-x:hidden}
+.cr{display:flex;gap:6px;align-items:center;padding:4px 0}
+.cr input{flex:1;height:44px}
+.cr button{flex:none;width:40px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:none;font-size:17px}
+.cr button:disabled{opacity:.3}
+.cr .rm{color:var(--red);border-color:var(--red)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.srow small{color:var(--grey);font-size:13px}
+.sec{font-size:13px;font-weight:700;color:var(--grey);margin:18px 0 4px}
 input:focus,select:focus{border-color:var(--ink);outline:none}
 .amt{display:flex;align-items:center;gap:6px;border-bottom:3px solid var(--ink);padding:6px 0}
 .amt span{font:800 28px/1 Archivo,sans-serif}
@@ -117,7 +131,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 .hint{font-size:13px;color:var(--grey);margin:6px 0 0;line-height:1.45}
 .hint b{color:var(--red)}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);font-weight:400;margin-top:14px}
-.chk input{width:22px;height:22px;accent-color:var(--red)}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
 .st{font-size:13px;color:var(--grey);text-align:center;padding:4px 0 0}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:4px}
@@ -147,6 +161,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
   <button data-v="cal" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
   <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>一覧</button>
   <button data-v="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>カード</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
 </nav>
 
 <div class="sheet" id="txS" role="dialog" aria-modal="true" aria-labelledby="txH">
@@ -205,8 +220,10 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 
 <script>
 {
-const OUTC=['食費','日用品','外食','交通','住居','光熱費','通信','趣味','衣服','医療','交際','その他'];
-const INC=['給料','賞与','副業','臨時収入','その他'];
+const DEF={out:['食費','日用品','外食','交通','住居','光熱費','通信','趣味','衣服','医療','交際','その他'],inc:['給料','賞与','副業','臨時収入','その他'],acc:'#e4002b',ex:'#e4002b',ic:'#0047c2',theme:'auto',wk:0};
+const ACC=['#e4002b','#ff6a13','#d4a000','#1f9d55','#0a9396','#0047c2','#6d28d9','#d63384','#111111'];
+const EXC=['#e4002b','#ff6a13','#d63384','#b45309','#111111'];
+const INCC=['#0047c2','#0a9396','#1f9d55','#6d28d9','#111111'];
 const LS='kakeibo.v1';
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,'0');
@@ -224,8 +241,15 @@ const md=s=>{const p=parse(s);return p.m+'/'+p.d};
 const mdw=s=>{const p=parse(s);return p.m+'月'+p.d+'日('+wd[new Date(p.y,p.m-1,p.d).getDay()]+')'};
 
 /* state */
-let S={tx:{},cards:{}};
-try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r)S={tx:r.tx||{},cards:r.cards||{}}}catch(e){}
+let S={tx:{},cards:{},set:{}};
+try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r)S={tx:r.tx||{},cards:r.cards||{},set:r.set||{}}}catch(e){}
+const G=k=>S.set[k]??(Array.isArray(DEF[k])?[...DEF[k]]:DEF[k]);
+const OUTC_=()=>G('out'),INC_=()=>G('inc');
+function applySet(){const r=document.documentElement.style;r.setProperty('--acc',G('acc'));r.setProperty('--red',G('ex'));
+  const ic=G('ic');r.setProperty('--in',ic==='#0047c2'?'light-dark(#0047c2,#6fa3ff)':ic==='#111111'?'var(--ink)':ic);
+  const ex=G('ex');if(ex==='#111111')r.setProperty('--red','var(--ink)');
+  const t=G('theme');if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',G('acc'))}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let ui={view:'cal',y:now.getFullYear(),m:now.getMonth()+1,sel:todayS,filter:'all'};
 
@@ -291,8 +315,8 @@ function dayItems(d){
   return [...bl.filter(b=>b.date===d),...real.filter(t=>t.date===d).sort((a,b)=>(a.ts||0)-(b.ts||0))];
 }
 function renderCal(dm){
-  const y=ui.y,m=ui.m,first=new Date(y,m-1,1).getDay(),L=last(y,m);
-  let h='<div class="wk">'+wd.map(w=>`<span>${w}</span>`).join('')+'</div><div class="grid">';
+  const y=ui.y,m=ui.m,ws=G('wk'),first=(new Date(y,m-1,1).getDay()-ws+7)%7,L=last(y,m);
+  let h='<div class="wk">'+[0,1,2,3,4,5,6].map(i=>{const j=(i+ws)%7;return `<span class="${j===0?'sun':j===6?'sat':''}">${wd[j]}</span>`}).join('')+'</div><div class="grid">';
   const cells=Math.ceil((first+L)/7)*7;
   for(let i=0;i<cells;i++){
     const dt=new Date(y,m-1,1-first+i),s=ds(dt.getFullYear(),dt.getMonth()+1,dt.getDate()),x=dt.getMonth()+1!==m,v=dm[s];
@@ -351,13 +375,27 @@ function renderCards(){
     h+='</div>';
   }
   h+='<button class="btn pri" id="addCard">＋ カードを追加</button>';
+  return h;
+}
+function renderSet(){
+  const sw=(k,arr)=>`<div class="sw">${arr.map(c=>`<button type="button" data-sw="${k}" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${G(k)===c}"></button>`).join('')}</div>`;
+  const cats=(k,label)=>{const l=G(k);return `<div class="gh"><span>${label}</span><span>${l.length}件</span></div>`+l.map((c,i)=>`<div class="cr"><input value="${esc(c)}" data-ck="${k}" data-i="${i}" aria-label="${label}${i+1}" maxlength="12"><button type="button" data-mv="${k}" data-i="${i}" data-d="-1" aria-label="上へ" ${i?'':'disabled'}>↑</button><button type="button" data-mv="${k}" data-i="${i}" data-d="1" aria-label="下へ" ${i<l.length-1?'':'disabled'}>↓</button><button type="button" class="rm" data-rm="${k}" data-i="${i}" aria-label="削除" ${l.length>1?'':'disabled'}>×</button></div>`).join('')+`<div class="cr"><input id="new-${k}" placeholder="新しいカテゴリ" maxlength="12"><button type="button" data-add="${k}" aria-label="追加" style="width:72px;font-size:15px;font-weight:700">追加</button></div>`};
+  const cs=Object.values(S.cards).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  let h='<div class="gh" style="margin-top:8px"><span>カード</span></div>';
+  h+=cs.map(c=>`<div class="srow" data-edit="${esc(c.id)}"><div><b>${esc(c.name)}</b><br><small>${c.close>=31?'月末':c.close+'日'}締め・${c.off==2?'翌々月':'翌月'}${c.pay>=31?'末':c.pay+'日'}払い</small></div><span aria-hidden="true">›</span></div>`).join('')||'<p class="empty">まだカードがありません。</p>';
+  h+='<button class="btn" id="addCard">＋ カードを追加</button>';
+  h+=cats('out','支出カテゴリ')+cats('inc','収入カテゴリ');
+  h+='<div class="gh" style="margin-top:12px"><span>色</span></div><p class="sec">テーマ色（ボタンや上の帯）</p>'+sw('acc',ACC)+'<p class="sec">支出の色</p>'+sw('ex',EXC)+'<p class="sec">収入の色</p>'+sw('ic',INCC);
+  h+=`<div class="gh" style="margin-top:12px"><span>表示</span></div><p class="sec">画面の明るさ</p><div class="seg" data-seg="theme">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${G('theme')===v}">${l}</button>`).join('')}</div><p class="sec">週の始まり</p><div class="seg" data-seg="wk">${[[0,'日曜'],[1,'月曜']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${G('wk')===v}">${l}</button>`).join('')}</div>`;
   h+=`<div class="gh" style="margin-top:28px"><span>データのバックアップ</span></div><p class="note" style="margin-top:8px">記録はこのスマホの中だけに保存されています。機種変更やアプリを消す前に、バックアップを保存しておいてください。</p><button class="btn" id="bkSave">バックアップを保存</button><button class="btn" id="bkLoad">バックアップから復元</button><input type="file" id="bkFile" accept=".json,application/json" hidden><p class="note" id="bkMsg" role="status"></p>`;
   return h;
 }
+function setS(k,v){S.set[k]=v;saveLocal();applySet();render()}
 function render(){
   const dm=header();
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('main').innerHTML=ui.view==='cal'?renderCal(dm):ui.view==='list'?renderList():renderCards();
+  $('fab').hidden=ui.view==='set';
+  $('main').innerHTML=ui.view==='cal'?renderCal(dm):ui.view==='list'?renderList():ui.view==='set'?renderSet():renderCards();
 }
 
 /* persistence (on-device only) */
@@ -371,14 +409,14 @@ function close(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.r
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function setType(t){txType=t;$('txType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('payBox').hidden=t==='in';
-  const list=t==='in'?INC:OUTC;if(!list.includes(txCat))txCat=list[0];drawCats();payHint()}
-function drawCats(){const list=txType==='in'?INC:OUTC;$('txCats').innerHTML=list.map(c=>`<button type="button" aria-pressed="${c===txCat}">${c}</button>`).join('')}
+  const list=t==='in'?INC_():OUTC_();if(!list.includes(txCat))txCat=list[0];drawCats();payHint()}
+function drawCats(){const list=txType==='in'?INC_():OUTC_();$('txCats').innerHTML=list.map(c=>`<button type="button" aria-pressed="${c===txCat}">${esc(c)}</button>`).join('')}
 function drawPay(sel){$('txPay').innerHTML='<option value="cash">現金・口座・電子マネー</option>'+Object.values(S.cards).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}（カード）</option>`).join('');$('txPay').value=S.cards[sel]?sel:'cash'}
 function payHint(){const c=S.cards[$('txPay').value];const d=$('txDate').value;
   $('payHint').innerHTML=txType==='out'&&c&&d?`この支出は <b>${mdw(payDate(c,d).pay)}</b> の引き落としに自動で合算されます。`:Object.keys(S.cards).length?'':'カード払いを選ぶには「カード」タブでカードを登録してください。'}
 function openTx(t){
   edit=t||null;$('txH').textContent=t?'記録を編集':'記録を追加';$('txDel').hidden=!t;
-  txType=t?t.type:'out';txCat=t?t.cat:(txType==='in'?INC[0]:OUTC[0]);
+  txType=t?t.type:'out';txCat=t?t.cat:(txType==='in'?INC_()[0]:OUTC_()[0]);
   $('txAmt').value=t?Number(t.amount).toLocaleString('ja-JP'):'';$('txDate').value=t?t.date:ui.sel;$('txMemo').value=t?t.memo||'':'';
   let lp='cash';try{lp=localStorage.getItem('kakeibo.lastPay')||'cash'}catch(_){}
   drawPay(t?t.pay:lp);setType(txType);open('txS');
@@ -423,20 +461,29 @@ $('main').addEventListener('click',e=>{
   const f=e.target.closest('#flt button');if(f){ui.filter=f.dataset.v;render();return}
   const ed=e.target.closest('[data-edit]');if(ed){openCard(S.cards[ed.dataset.edit]);return}
   if(e.target.closest('#addCard'))openCard();
+  const w=e.target.closest('[data-sw]');if(w){setS(w.dataset.sw,w.dataset.c);return}
+  const sg=e.target.closest('[data-seg] button');if(sg){const k=sg.parentElement.dataset.seg;setS(k,k==='wk'?Number(sg.dataset.v):sg.dataset.v);return}
+  const mv=e.target.closest('[data-mv]');if(mv){const k=mv.dataset.mv,i=+mv.dataset.i,j=i+ +mv.dataset.d,l=G(k);[l[i],l[j]]=[l[j],l[i]];setS(k,l);return}
+  const rm=e.target.closest('[data-rm]');if(rm){const k=rm.dataset.rm,i=+rm.dataset.i,l=G(k);confirmDel(`カテゴリ「${l[i]}」を削除します。すでに付けた記録はそのまま残ります。`,()=>{l.splice(i,1);setS(k,l)});return}
+  const ad=e.target.closest('[data-add]');if(ad){const k=ad.dataset.add,v=$('new-'+k).value.trim(),l=G(k);if(v&&!l.includes(v)){l.push(v);setS(k,l)}else $('new-'+k).focus();return}
   if(e.target.closest('#bkSave'))backup();
   if(e.target.closest('#bkLoad'))$('bkFile').click();
 });
-$('main').addEventListener('change',e=>{if(e.target.id==='bkFile'&&e.target.files[0])restore(e.target.files[0])});
+$('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id?.startsWith('new-')){e.preventDefault();document.querySelector(`[data-add="${e.target.id.slice(4)}"]`)?.click()}});
+$('main').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(c){const k=c.dataset.ck,i=+c.dataset.i,l=G(k),old=l[i],v=c.value.trim();
+  if(!v||l.includes(v)&&v!==old){c.value=old;return}if(v===old)return;l[i]=v;const type=k==='inc'?'in':'out';
+  for(const t of Object.values(S.tx))if(t.type===type&&t.cat===old)S.tx[t.id]={...t,cat:v};setS(k,l);return}
+if(e.target.id==='bkFile'&&e.target.files[0])restore(e.target.files[0])});
 async function backup(){
   const d=new Date(),name='kakeibo-'+ds(d.getFullYear(),d.getMonth()+1,d.getDate())+'.json';
-  const blob=new Blob([JSON.stringify({app:'kakeibo',v:1,saved:Date.now(),tx:S.tx,cards:S.cards})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'kakeibo',v:1,saved:Date.now(),tx:S.tx,cards:S.cards,set:S.set})],{type:'application/json'});
   const f=new File([blob],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});$('bkMsg').textContent='バックアップを書き出しました。';return}}catch(err){if(err.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
   $('bkMsg').textContent=name+' を保存しました。';
 }
 function restore(file){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='kakeibo'||typeof o.tx!=='object')throw 0;
-  const n=Object.keys(o.tx).length;confirmDel(`バックアップ（記録${n}件）で今のデータを置き換えます。`,()=>{S={tx:o.tx||{},cards:o.cards||{}};saveLocal();render();$('bkMsg').textContent='復元しました。'})}
+  const n=Object.keys(o.tx).length;confirmDel(`バックアップ（記録${n}件）で今のデータを置き換えます。`,()=>{S={tx:o.tx||{},cards:o.cards||{},set:o.set||{}};saveLocal();applySet();render();$('bkMsg').textContent='復元しました。'})}
   catch(_){$('bkMsg').textContent='このファイルは読み込めませんでした。'}};r.readAsText(file)}
 function shiftM(k){ui.m+=k;if(ui.m>12){ui.m=1;ui.y++}if(ui.m<1){ui.m=12;ui.y--}
   const p=parse(ui.sel);ui.sel=ds(ui.y,ui.m,Math.min(p.d,last(ui.y,ui.m)));render()}
@@ -444,6 +491,7 @@ $('prev').addEventListener('click',()=>shiftM(-1));$('next').addEventListener('c
 $('tod').addEventListener('click',()=>{ui.y=now.getFullYear();ui.m=now.getMonth()+1;ui.sel=todayS;render()});
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ui.view=b.dataset.v;render();scrollTo(0,0)}});
 $('fab').addEventListener('click',()=>{if(ui.view==='cards')openCard();else openTx()});
+applySet();
 /* swipe months on calendar */
 let sx=null;$('main').addEventListener('touchstart',e=>{sx=ui.view==='cal'?e.touches[0].clientX:null},{passive:true});
 $('main').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70)shiftM(dx<0?1:-1);sx=null},{passive:true});
