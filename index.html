@@ -101,7 +101,7 @@ header.onset .mrow,header.onset .sum{display:none}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg.io button[aria-pressed=true][data-v=out]{background:var(--red);color:#fff}
 .seg.io button[aria-pressed=true][data-v=in]{background:var(--in);color:#fff}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;height:var(--nav);font-size:13px;font-weight:700;color:var(--grey);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=page]{color:var(--ink)}
@@ -224,8 +224,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 <button class="fab" id="fab" aria-label="記録を追加">+</button>
 <nav>
   <button data-v="cal" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
-  <button data-v="pie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6.2"/></svg>円グラフ</button>
-  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>棒グラフ</button>
+  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6.2"/></svg>グラフ</button>
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
 </nav>
 
@@ -478,7 +477,10 @@ function renderTrend(){
   return h;
 }
 function renderPie(){return renderCat('out')+renderCat('in')}
-function renderList(){return renderTrend()}
+function renderList(){
+  const g=ui.gmode==='bar'?'bar':'pie';
+  return `<div class="seg" id="gmode" style="margin-top:12px">${[['pie','円グラフ'],['bar','棒グラフ']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div>`+(g==='bar'?renderTrend():renderPie());
+}
 function renderCat(type){
   const d=monthData(ui.y,ui.m),x=d[type],lb=type==='out'?'支出':'収入';
   let h=`<div class="gh" style="margin-top:${type==='out'?8:26}px"><span>${ui.m}月の${lb}</span></div>`;
@@ -517,7 +519,8 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('fab').hidden=ui.view==='set';
   document.querySelector('header').classList.toggle('onset',ui.view==='set');
-  if(!['cal','pie','list','set'].includes(ui.view))ui.view='cal';
+  if(ui.view==='pie'){ui.view='list';ui.gmode='pie'}
+  if(!['cal','list','set'].includes(ui.view))ui.view='cal';
   $('main').innerHTML=ui.view==='cal'?renderCal(dm):ui.view==='pie'?renderPie():ui.view==='list'?renderList():renderSet();
 }
 
@@ -610,6 +613,7 @@ $('fxDel').addEventListener('click',()=>{const f=fEdit;confirmDel(`「${f.name||
 $('main').addEventListener('click',e=>{
   const d=e.target.closest('.day');if(d){ui.sel=d.dataset.d;const p=parse(ui.sel);if(p.m!==ui.m){ui.y=p.y;ui.m=p.m}render();return}
   const it=e.target.closest('.it');if(it){if(it.dataset.id)openTx(S.tx[it.dataset.id]);else if(it.dataset.card){ui.view='set';render();scrollTo(0,0)}return}
+  const gmb=e.target.closest('#gmode button');if(gmb){ui.gmode=gmb.dataset.v;ui.openCat=null;render();return}
   const ck=e.target.closest('[data-catk]');if(ck){ui.openCat=ui.openCat===ck.dataset.catk?null:ck.dataset.catk;render();return}
   const se=e.target.closest('[data-sec]');if(se){ui.openSec=ui.openSec===se.dataset.sec?null:se.dataset.sec;render();return}
   const ym=e.target.closest('[data-ym]');if(ym){const [y,m]=ym.dataset.ym.split('-').map(Number);ui.y=y;ui.m=m;const p=parse(ui.sel);ui.sel=ds(y,m,Math.min(p.d,last(y,m)));render();return}
