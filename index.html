@@ -48,7 +48,17 @@ main{touch-action:pan-y;position:relative;z-index:0}
 main{padding:0 16px calc(var(--nav) + env(safe-area-inset-bottom) + 90px);max-width:720px;margin:0 auto}
 header>*{max-width:688px;margin-inline:auto}
 .sett{display:none;margin:4px auto 12px;color:var(--ink);text-align:left;font:900 30px/1.1 "Noto Sans JP",sans-serif}
-header.onset .sett{display:block}header.onset .mrow,header.onset .sum{display:none}
+header.onset{position:static}header.onset .sett{display:block}
+.ss{border-bottom:1px solid var(--line)}.ss:first-child{border-top:2px solid var(--ink)}
+.sh2{width:100%;border:0;background:none;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:10px;align-items:center;padding:16px 2px;min-height:56px;text-align:left}
+.sh2 span{font-size:17px;font-weight:700}
+.sh2 small{color:var(--grey);font-size:13px;display:flex;gap:4px;align-items:center}
+.sh2 em{font-style:normal;color:var(--grey);font-size:20px;transition:transform .2s}
+.ss.op .sh2 em{transform:rotate(90deg)}
+.sb{padding:0 0 18px;animation:dn .22s ease-out;transform-origin:top}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%}
+@media(prefers-reduced-motion:reduce){.sb{animation:none}.sh2 em{transition:none}}
+header.onset .mrow,header.onset .sum{display:none}
 .wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wk{padding:8px 0 4px;font-size:13px;color:var(--grey);text-align:center;font-weight:700}
 .wk .sun{color:var(--red)}.wk .sat{color:var(--in)}
@@ -476,18 +486,18 @@ function renderCards(){
 }
 function renderSet(){
   const sw=(k,arr)=>`<div class="sw">${arr.map(c=>`<button type="button" data-sw="${k}" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${G(k)===c}"></button>`).join('')}</div>`;
-  const cats=(k,label)=>{const l=G(k);return `<div class="gh"><span>${label}</span><span>${l.length}件</span></div>`+l.map((c,i)=>`<div class="cr"><input value="${esc(c)}" data-ck="${k}" data-i="${i}" aria-label="${label}${i+1}" maxlength="12"><button type="button" data-mv="${k}" data-i="${i}" data-d="-1" aria-label="上へ" ${i?'':'disabled'}>↑</button><button type="button" data-mv="${k}" data-i="${i}" data-d="1" aria-label="下へ" ${i<l.length-1?'':'disabled'}>↓</button><button type="button" class="rm" data-rm="${k}" data-i="${i}" aria-label="削除" ${l.length>1?'':'disabled'}>×</button></div>`).join('')+`<div class="cr"><input id="new-${k}" placeholder="新しいカテゴリ" maxlength="12"><button type="button" data-add="${k}" aria-label="追加" style="width:72px;font-size:15px;font-weight:700">追加</button></div>`};
-  const cs=Object.values(S.cards).sort((a,b)=>(a.ts||0)-(b.ts||0));
-  let h='<div class="gh" style="margin-top:8px"><span>カード</span></div>';
-  h+=renderCards();
-  const fx=Object.values(S.fixed).sort((a,b)=>a.day-b.day);
-  h+='<div class="gh" style="margin-top:22px"><span>固定費・毎月の収入</span></div>';
-  h+=fx.map(f=>`<div class="srow" data-fx="${esc(f.id)}"><div><b>${esc(f.name||f.cat)}</b><br><small>毎月${f.day>=31?'末':f.day+'日'}・${esc(f.cat)}${f.type==='out'&&S.cards[f.pay]?'・'+esc(S.cards[f.pay].name):''}</small></div><b class="num" style="color:var(${f.type==='in'?'--in':'--red'})">${f.type==='in'?'+':'−'}${yen(f.amount)}</b></div>`).join('')||'<p class="empty">家賃やサブスク、給料などを登録すると、毎月その日に自動で記録されます。</p>';
-  h+='<button class="btn" id="addFx">＋ 固定費・毎月の収入を追加</button>';
-  h+=cats('out','支出カテゴリ')+cats('inc','収入カテゴリ');
-  h+='<div class="gh" style="margin-top:12px"><span>色</span></div><p class="sec">テーマ色（ボタンや上の帯）</p>'+sw('acc',ACC)+'<p class="sec">支出の色</p>'+sw('ex',EXC)+'<p class="sec">収入の色</p>'+sw('ic',INCC);
-  h+=`<div class="gh" style="margin-top:12px"><span>表示</span></div><p class="sec">画面の明るさ</p><div class="seg" data-seg="theme">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${G('theme')===v}">${l}</button>`).join('')}</div><p class="sec">週の始まり</p><div class="seg" data-seg="wk">${[[0,'日曜'],[1,'月曜']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${G('wk')===v}">${l}</button>`).join('')}</div>`;
-  h+=`<div class="gh" style="margin-top:28px"><span>データのバックアップ</span></div><p class="note" style="margin-top:8px">記録はこのスマホの中だけに保存されています。機種変更やアプリを消す前に、バックアップを保存しておいてください。</p><button class="btn" id="bkSave">バックアップを保存</button><button class="btn" id="bkLoad">バックアップから復元</button><input type="file" id="bkFile" accept=".json,application/json" hidden><p class="note" id="bkMsg" role="status"></p>`;
+  const cats=(k,label)=>{const l=G(k);return l.map((c,i)=>`<div class="cr"><input value="${esc(c)}" data-ck="${k}" data-i="${i}" aria-label="${label}${i+1}" maxlength="12"><button type="button" data-mv="${k}" data-i="${i}" data-d="-1" aria-label="上へ" ${i?'':'disabled'}>↑</button><button type="button" data-mv="${k}" data-i="${i}" data-d="1" aria-label="下へ" ${i<l.length-1?'':'disabled'}>↓</button><button type="button" class="rm" data-rm="${k}" data-i="${i}" aria-label="削除" ${l.length>1?'':'disabled'}>×</button></div>`).join('')+`<div class="cr"><input id="new-${k}" placeholder="新しいカテゴリ" maxlength="12"><button type="button" data-add="${k}" aria-label="追加" style="width:72px;font-size:15px;font-weight:700">追加</button></div>`};
+  const sec=(k,title,sum,body)=>{const op=ui.openSec===k;return `<section class="ss${op?' op':''}"><button type="button" class="sh2" data-sec="${k}" aria-expanded="${op}"><span>${title}</span><small>${sum}</small><em aria-hidden="true">›</em></button>${op?`<div class="sb">${body()}</div>`:''}</section>`};
+  const cs=Object.keys(S.cards).length,fx=Object.values(S.fixed).sort((a,b)=>a.day-b.day);
+  const thName={auto:'自動',light:'ライト',dark:'ダーク'}[G('theme')];
+  let h='';
+  h+=sec('card','カード',cs?cs+'枚':'未登録',renderCards);
+  h+=sec('fx','固定費・毎月の収入',fx.length?fx.length+'件':'未登録',()=>fx.map(f=>`<div class="srow" data-fx="${esc(f.id)}"><div><b>${esc(f.name||f.cat)}</b><br><small>毎月${f.day>=31?'末':f.day+'日'}・${esc(f.cat)}${f.type==='out'&&S.cards[f.pay]?'・'+esc(S.cards[f.pay].name):''}</small></div><b class="num" style="color:var(${f.type==='in'?'--in':'--red'})">${f.type==='in'?'+':'−'}${yen(f.amount)}</b></div>`).join('')+(fx.length?'':'<p class="empty">家賃やサブスク、給料などを登録すると、毎月その日に自動で記録されます。</p>')+'<button class="btn" id="addFx">＋ 固定費・毎月の収入を追加</button>');
+  h+=sec('out','支出カテゴリ',G('out').length+'件',()=>cats('out','支出カテゴリ'));
+  h+=sec('inc','収入カテゴリ',G('inc').length+'件',()=>cats('inc','収入カテゴリ'));
+  h+=sec('color','色',`<i class="dot" style="background:${G('acc')}"></i><i class="dot" style="background:${G('ex')}"></i><i class="dot" style="background:${G('ic')}"></i>`,()=>'<p class="sec">テーマ色（ボタンや上の帯）</p>'+sw('acc',ACC)+'<p class="sec">支出の色</p>'+sw('ex',EXC)+'<p class="sec">収入の色</p>'+sw('ic',INCC));
+  h+=sec('view','表示',thName+'・'+(G('wk')?'月曜':'日曜')+'始まり',()=>`<p class="sec">画面の明るさ</p><div class="seg" data-seg="theme">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${G('theme')===v}">${l}</button>`).join('')}</div><p class="sec">週の始まり</p><div class="seg" data-seg="wk">${[[0,'日曜'],[1,'月曜']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${G('wk')===v}">${l}</button>`).join('')}</div>`);
+  h+=sec('bk','データのバックアップ','',()=>`<p class="note" style="margin-top:4px">記録はこのスマホの中だけに保存されています。機種変更やアプリを消す前に、バックアップを保存しておいてください。</p><button class="btn" id="bkSave">バックアップを保存</button><button class="btn" id="bkLoad">バックアップから復元</button><input type="file" id="bkFile" accept=".json,application/json" hidden><p class="note" id="bkMsg" role="status"></p>`);
   return h;
 }
 function setS(k,v){S.set[k]=v;saveLocal();applySet();render()}
@@ -589,6 +599,7 @@ $('fxDel').addEventListener('click',()=>{const f=fEdit;confirmDel(`「${f.name||
 $('main').addEventListener('click',e=>{
   const d=e.target.closest('.day');if(d){ui.sel=d.dataset.d;const p=parse(ui.sel);if(p.m!==ui.m){ui.y=p.y;ui.m=p.m}render();return}
   const it=e.target.closest('.it');if(it){if(it.dataset.id)openTx(S.tx[it.dataset.id]);else if(it.dataset.card){ui.view='set';render();scrollTo(0,0)}return}
+  const se=e.target.closest('[data-sec]');if(se){ui.openSec=ui.openSec===se.dataset.sec?null:se.dataset.sec;render();return}
   const ck=e.target.closest('[data-catk]');if(ck){ui.openCat=ui.openCat===ck.dataset.catk?null:ck.dataset.catk;render();return}
   const gmb=e.target.closest('#gmode button');if(gmb){ui.gmode=gmb.dataset.v;render();return}
   const ym=e.target.closest('[data-ym]');if(ym){const [y,m]=ym.dataset.ym.split('-').map(Number);ui.y=y;ui.m=m;const p=parse(ui.sel);ui.sel=ds(y,m,Math.min(p.d,last(y,m)));render();return}
