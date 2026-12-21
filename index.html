@@ -27,7 +27,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 0;border-top:6px solid var(--acc)}
 .mrow{display:flex;align-items:center;gap:4px}
-.mrow h1{margin:0;flex:1;font:800 34px/1.05 Archivo,"Noto Sans JP",sans-serif;font-stretch:112%;letter-spacing:-.01em}
+.mrow h1{margin:0;flex:1;white-space:nowrap;font:800 clamp(26px,8.2vw,34px)/1.05 Archivo,"Noto Sans JP",sans-serif;font-stretch:112%;letter-spacing:-.01em}
 .mrow h1 small{font-size:17px;font-weight:700;margin-left:4px}
 .ib{width:44px;height:44px;border:0;background:none;border-radius:50%;font-size:22px;display:grid;place-items:center}
 .ib:active{background:var(--soft)}
@@ -40,6 +40,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(saf
 .sum div{justify-content:flex-end}
 .sum span{line-height:1.3}
 .sum .k b{color:var(--grey)}
+.cg{font-style:normal;margin-right:3px}
+main{touch-action:pan-y;position:relative;z-index:0}
 .sum .o b{color:var(--red)}.sum .i b{color:var(--in)}
 .cardnote{font-size:13px;color:var(--grey);padding:8px 0 0}
 .cardnote b{color:var(--ink)}
@@ -58,7 +60,7 @@ header>*{max-width:688px;margin-inline:auto}
 .day i{font:600 12px/1.25 Archivo,sans-serif;font-style:normal;white-space:nowrap;letter-spacing:-.02em}
 .day .p{color:var(--in)}.day .m{color:var(--red)}
 .day .c{color:var(--grey)}
-.day .c::before,.cs i::before{content:"";display:inline-block;width:10px;height:7px;border:1.5px solid currentColor;border-radius:2px;margin-right:2px;vertical-align:0;background:linear-gradient(currentColor,currentColor) 0 1.5px/100% 1.5px no-repeat}
+.day .c::before,.cs i::before,.cg::before{content:"";display:inline-block;width:10px;height:7px;border:1.5px solid currentColor;border-radius:2px;margin-right:2px;vertical-align:0;background:linear-gradient(currentColor,currentColor) 0 1.5px/100% 1.5px no-repeat}
 .cs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--grey);border-top:1px solid var(--line);padding-top:8px}
 .cs i{font-style:normal}
 .cs b{font:800 15px/1 Archivo,sans-serif;color:var(--ink);margin-left:4px}
@@ -171,7 +173,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
   <div class="sum">
     <div class="i"><span>収入</span><b class="num" id="sIn">¥0</b></div>
     <div class="o"><span>支出</span><b class="num" id="sOut">¥0</b></div>
-    <div class="k"><span id="sCardL">カード利用</span><b class="num" id="sCard">¥0</b></div>
+    <div class="k"><span id="sCardL"><i class="cg"></i>支出</span><b class="num" id="sCard">¥0</b></div>
     <div><span>収支</span><b class="num" id="sBal">¥0</b></div>
   </div>
 </header>
@@ -320,7 +322,7 @@ function header(){
   const b=i-o;$('sBal').textContent=(b<0?'−':'')+yen(Math.abs(b));
   $('sBal').style.color=b<0?'var(--red)':'';
   let cu=0,bl=0;for(const k in dm)if(k.startsWith(pre)){cu+=dm[k].card;bl+=dm[k].bill}
-  $('sCardL').textContent=ui.m+'月のカード利用';$('sCard').textContent=yen(cu);
+  $('sCard').textContent=yen(cu);
   return dm;
 }
 function itemHTML(t){
@@ -506,14 +508,29 @@ function restore(file){const r=new FileReader();r.onload=()=>{try{const o=JSON.p
   catch(_){$('bkMsg').textContent='このファイルは読み込めませんでした。'}};r.readAsText(file)}
 function shiftM(k){ui.m+=k;if(ui.m>12){ui.m=1;ui.y++}if(ui.m<1){ui.m=12;ui.y--}
   const p=parse(ui.sel);ui.sel=ds(ui.y,ui.m,Math.min(p.d,last(ui.y,ui.m)));render()}
-$('prev').addEventListener('click',()=>shiftM(-1));$('next').addEventListener('click',()=>shiftM(1));
+const M=$('main'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+let busy=false;
+function slide(dir,from=0){
+  if(busy)return;if(RM.matches){shiftM(dir);M.style.transform='';return}
+  busy=true;const w=innerWidth;
+  M.style.transition='transform .2s cubic-bezier(.3,.6,.4,1),opacity .2s';M.style.transform=`translateX(${-dir*w}px)`;M.style.opacity='.3';
+  setTimeout(()=>{shiftM(dir);M.style.transition='none';M.style.transform=`translateX(${dir*w*.6}px)`;M.offsetWidth;
+    M.style.transition='transform .28s cubic-bezier(.2,.8,.3,1),opacity .28s';M.style.transform='';M.style.opacity='';setTimeout(()=>{busy=false;M.style.transition=''},290)},200);
+}
+$('prev').addEventListener('click',()=>slide(-1));$('next').addEventListener('click',()=>slide(1));
 $('tod').addEventListener('click',()=>{ui.y=now.getFullYear();ui.m=now.getMonth()+1;ui.sel=todayS;render()});
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ui.view=b.dataset.v;render();scrollTo(0,0)}});
 $('fab').addEventListener('click',()=>openTx());
 applySet();
-/* swipe months on calendar */
-let sx=null;$('main').addEventListener('touchstart',e=>{sx=ui.view==='cal'?e.touches[0].clientX:null},{passive:true});
-$('main').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70)shiftM(dx<0?1:-1);sx=null},{passive:true});
+/* swipe months on calendar and graph: follows the finger */
+let sx=null,sy=0,lock=null,dx=0;
+M.addEventListener('touchstart',e=>{if(busy||ui.view==='set'||e.touches.length>1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=null;dx=0;M.style.transition='none'},{passive:true});
+M.addEventListener('touchmove',e=>{if(sx==null)return;dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy;
+  if(lock===null&&Math.abs(dx)+Math.abs(dy)>8)lock=Math.abs(dx)>Math.abs(dy)?'h':'v';
+  if(lock==='h'){M.style.transform=`translateX(${dx}px)`;M.style.opacity=String(1-Math.min(Math.abs(dx)/innerWidth,1)*.5)}},{passive:true});
+function endSwipe(){if(sx==null)return;const was=lock;sx=null;if(was!=='h')return;
+  if(Math.abs(dx)>60)slide(dx<0?1:-1);else{M.style.transition='transform .2s ease-out,opacity .2s';M.style.transform='';M.style.opacity=''}}
+M.addEventListener('touchend',endSwipe,{passive:true});M.addEventListener('touchcancel',endSwipe,{passive:true});
 
 render();
 try{navigator.storage?.persist?.()}catch(_){}
