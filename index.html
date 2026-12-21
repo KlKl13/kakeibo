@@ -48,7 +48,7 @@ main{touch-action:pan-y;position:relative;z-index:0}
 main{padding:0 16px calc(var(--nav) + env(safe-area-inset-bottom) + 90px);max-width:720px;margin:0 auto}
 header>*{max-width:688px;margin-inline:auto}
 .sett{display:none;margin:4px auto 12px;color:var(--ink);text-align:left;font:900 30px/1.1 "Noto Sans JP",sans-serif}
-header.st .sett{display:block}header.st .mrow,header.st .sum{display:none}
+header.onset .sett{display:block}header.onset .mrow,header.onset .sum{display:none}
 .wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wk{padding:8px 0 4px;font-size:13px;color:var(--grey);text-align:center;font-weight:700}
 .wk .sun{color:var(--red)}.wk .sat{color:var(--in)}
@@ -468,15 +468,8 @@ function renderCards(){
   const cs=Object.values(S.cards).sort((a,b)=>(a.ts||0)-(b.ts||0));
   let h='';
   if(!cs.length)h+='<p class="empty">カードを登録すると、カードで払った支出の合計が支払日に自動で引き落としとして入ります。</p>';
-  const bl=bills();
   for(const c of cs){
-    const mine=bl.filter(b=>b.card===c.id).sort((a,b)=>a.date.localeCompare(b.date));
-    const up=mine.filter(b=>b.date>=todayS),past=mine.filter(b=>b.date<todayS).slice(-2);
-    h+=`<div class="ccard"><button class="ib ed" data-edit="${esc(c.id)}" aria-label="${esc(c.name)}を編集">✎</button><h3>${esc(c.name)}</h3><p>${c.close>=31?'月末':c.close+'日'}締め・${c.off==2?'翌々月':'翌月'}${c.pay>=31?'末':c.pay+'日'}払い${c.shift?'（土日は翌営業日）':''}</p>`;
-    if(!up.length&&!past.length)h+='<div class="bill"><span>まだ利用がありません</span></div>';
-    up.forEach((b,i)=>h+=`<div class="bill${i===0?' next':''}"><span>${mdw(b.date)} 支払<br><small style="color:var(--grey)">${md(b.from)}〜${md(b.to)} 利用分</small></span><b class="num">${yen(b.amount)}</b></div>`);
-    past.reverse().forEach(b=>h+=`<div class="bill" style="opacity:.55"><span>${mdw(b.date)} 支払済</span><b class="num">${yen(b.amount)}</b></div>`);
-    h+='</div>';
+    h+=`<div class="ccard"><button class="ib ed" data-edit="${esc(c.id)}" aria-label="${esc(c.name)}を編集">✎</button><h3>${esc(c.name)}</h3><p style="margin-bottom:0">${c.close>=31?'月末':c.close+'日'}締め・${c.off==2?'翌々月':'翌月'}${c.pay>=31?'末':c.pay+'日'}払い${c.shift?'<br>支払日が土日なら翌月曜':''}</p></div>`;
   }
   h+='<button class="btn pri" id="addCard">＋ カードを追加</button>';
   return h;
@@ -502,7 +495,7 @@ function render(){
   const dm=header();
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('fab').hidden=ui.view==='set';
-  document.querySelector('header').classList.toggle('st',ui.view==='set');
+  document.querySelector('header').classList.toggle('onset',ui.view==='set');
   if(!['cal','list','set'].includes(ui.view))ui.view='cal';
   $('main').innerHTML=ui.view==='cal'?renderCal(dm):ui.view==='list'?renderList():renderSet();
 }
